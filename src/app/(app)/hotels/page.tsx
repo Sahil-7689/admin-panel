@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from "react";
@@ -25,7 +26,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { format } from "date-fns";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { CheckCircle2, Star, XCircle } from "lucide-react";
+import { CheckCircle2, Loader2, Star, XCircle } from "lucide-react";
 import { AmenityIcon } from "@/components/hotels/amenity-icon";
 import { useCollection, useFirestore, useMemoFirebase, updateDocumentNonBlocking } from "@/firebase";
 import { collection, doc, query, where } from "firebase/firestore";
@@ -71,22 +72,27 @@ export default function HotelsPage() {
     };
 
     const renderTable = (hotels: HotelData[] | null, isLoading: boolean, type: 'pending' | 'approved' | 'denied') => {
-        if (isLoading) {
-            return <p>Loading...</p>
+        const tableHeads = {
+            pending: ['Hotel Name', 'City', 'Request Date', 'Actions'],
+            approved: ['Hotel Name', 'City', 'Rating', 'Approval Date', 'Actions'],
+            denied: ['Hotel Name', 'City', 'Denial Date', 'Actions'],
         }
+
         return (
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Hotel Name</TableHead>
-                        <TableHead>City</TableHead>
-                        {type === 'approved' && <TableHead>Rating</TableHead>}
-                        <TableHead>{type === 'pending' ? 'Request' : type === 'approved' ? 'Approval' : 'Denial'} Date</TableHead>
-                        <TableHead>Actions</TableHead>
+                        {tableHeads[type].map(head => <TableHead key={head}>{head}</TableHead>)}
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {hotels && hotels.length > 0 ? hotels.map((hotel) => (
+                    {isLoading ? (
+                        <TableRow>
+                            <TableCell colSpan={tableHeads[type].length} className="h-24 text-center">
+                                <Loader2 className="mx-auto h-6 w-6 animate-spin" />
+                            </TableCell>
+                        </TableRow>
+                    ) : hotels && hotels.length > 0 ? hotels.map((hotel) => (
                     <TableRow key={hotel.id}>
                         <TableCell>{hotel.hotelName}</TableCell>
                         <TableCell>{hotel.city}</TableCell>
@@ -100,7 +106,7 @@ export default function HotelsPage() {
                     </TableRow>
                     )) : (
                         <TableRow>
-                            <TableCell colSpan={5} className="text-center">No {type} hotels.</TableCell>
+                            <TableCell colSpan={tableHeads[type].length} className="text-center">No {type} hotels.</TableCell>
                         </TableRow>
                     )}
                 </TableBody>
