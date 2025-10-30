@@ -1,3 +1,5 @@
+'use client';
+
 import {
     Card,
     CardContent,
@@ -9,12 +11,8 @@ import {
     ChartContainer,
     ChartTooltip,
     ChartTooltipContent,
-    ChartLegend,
-    ChartLegendContent,
   } from "@/components/ui/chart";
   import {
-    BarChart,
-    LineChart,
     Users,
     Building,
     BookCheck,
@@ -22,7 +20,7 @@ import {
     ArrowUp,
     ArrowDown,
   } from "lucide-react";
-  import { Bar, CartesianGrid, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
+  import { BarChart, LineChart, Bar, CartesianGrid, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
   import { PageHeader } from "@/components/page-header";
   import {
     mockDashboardStats,
@@ -130,7 +128,7 @@ import {
                         axisLine={false}
                         width={40}
                       />
-                      <Tooltip
+                      <ChartTooltip
                         cursor={false}
                         content={<ChartTooltipContent indicator="dot" />}
                       />
@@ -172,4 +170,3 @@ import {
       </div>
     );
   }
-  
