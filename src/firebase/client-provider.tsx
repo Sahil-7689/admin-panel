@@ -1,15 +1,29 @@
 
 'use client';
 
-import React, { useMemo, type ReactNode } from 'react';
+import React, { useMemo, type ReactNode, useEffect } from 'react';
 import { FirebaseProvider } from '@/firebase/provider';
 import { initializeFirebase } from '@/firebase';
+import { useUser } from './provider';
+
+function AnonymousSignIn() {
+    const { user, isUserLoading } = useUser();
+    const auth = initializeFirebase().auth;
+
+    useEffect(() => {
+        if (!isUserLoading && !user) {
+            auth.signInAnonymously();
+        }
+    }, [user, isUserLoading, auth]);
+
+    return null;
+}
+
 
 export function FirebaseClientProvider({ children }: FirebaseClientProviderProps) {
   const firebaseServices = useMemo(() => {
-    // Initialize Firebase on the client side, once per component mount.
     return initializeFirebase();
-  }, []); // Empty dependency array ensures this runs only once on mount
+  }, []); 
 
   return (
     <FirebaseProvider
@@ -17,6 +31,7 @@ export function FirebaseClientProvider({ children }: FirebaseClientProviderProps
       auth={firebaseServices.auth}
       firestore={firebaseServices.firestore}
     >
+      <AnonymousSignIn />
       {children}
     </FirebaseProvider>
   );
@@ -25,5 +40,3 @@ export function FirebaseClientProvider({ children }: FirebaseClientProviderProps
 interface FirebaseClientProviderProps {
   children: ReactNode;
 }
-
-    

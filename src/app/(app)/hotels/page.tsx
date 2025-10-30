@@ -30,8 +30,39 @@ import { AmenityIcon } from "@/components/hotels/amenity-icon";
 import { useCollection, useFirestore, useMemoFirebase, useUser } from "@/firebase";
 import { collection, doc, query, where } from "firebase/firestore";
 import type { HotelData } from "@/lib/hotel-data";
-import { addDocumentNonBlocking, setDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { addDoc, setDoc, updateDoc } from 'firebase/firestore';
 import { Badge } from "@/components/ui/badge";
+import { errorEmitter } from "@/firebase/error-emitter";
+import { FirestorePermissionError } from "@/firebase/errors";
+
+
+const nonBlockingUpdate = (ref: DocumentReference, data: any) => {
+    updateDoc(ref, data).catch(error => {
+        errorEmitter.emit(
+            'permission-error',
+            new FirestorePermissionError({ path: ref.path, operation: 'update', requestResourceData: data })
+        )
+    });
+};
+
+const nonBlockingSet = (ref: DocumentReference, data: any, options?: { merge: boolean }) => {
+    setDoc(ref, data, options || {}).catch(error => {
+        errorEmitter.emit(
+            'permission-error',
+            new FirestorePermissionError({ path: ref.path, operation: 'write', requestResourceData: data })
+        )
+    });
+};
+
+const nonBlockingAdd = (ref: CollectionReference, data: any) => {
+    addDoc(ref, data).catch(error => {
+        errorEmitter.emit(
+            'permission-error',
+            new FirestorePermissionError({ path: ref.path, operation: 'create', requestResourceData: data })
+        )
+    });
+};
+
 
 export default function HotelsPage() {
     const [isFormOpen, setIsFormOpen] = useState(false);
@@ -61,20 +92,20 @@ export default function HotelsPage() {
             status: 'pending' as const,
             requestDate: new Date().toISOString(),
         };
-        addDocumentNonBlocking(hotelsCollection, newHotel);
+        nonBlockingAdd(hotelsCollection, newHotel);
         setIsFormOpen(false);
     };
 
     const handleStatusChange = (hotel: HotelData, status: 'approved' | 'denied') => {
         if (!firestore || !user) return;
         const hotelDocRef = doc(firestore, 'hotels', hotel.id);
-        updateDocumentNonBlocking(hotelDocRef, { status });
+        nonBlockingUpdate(hotelDocRef, { status });
 
         if (status === 'approved') {
             const publicHotelDocRef = doc(firestore, 'publicHotels', hotel.id);
             const publicHotelData = { ...hotel, status: 'approved' as const };
             delete (publicHotelData as Partial<HotelData>).id;
-            setDocumentNonBlocking(publicHotelDocRef, publicHotelData, { merge: true });
+            nonBlockingSet(publicHotelDocRef, publicHotelData, { merge: true });
         }
         setSelectedRequest(null);
     };
@@ -290,5 +321,3 @@ export default function HotelsPage() {
     </div>
   );
 }
-
-    
