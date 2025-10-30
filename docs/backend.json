@@ -357,6 +357,78 @@
         "configValue",
         "description"
       ]
+    },
+    "Hotel": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Hotel",
+      "type": "object",
+      "description": "Represents a hotel listing within the system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the hotel entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the hotel."
+        },
+        "city": {
+          "type": "string",
+          "description": "City where the hotel is located."
+        },
+        "address": {
+          "type": "string",
+          "description": "Full address of the hotel."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the hotel."
+        },
+        "rating": {
+          "type": "number",
+          "description": "The hotel's rating, typically out of 5."
+        },
+        "pricePerNight": {
+          "type": "number",
+          "description": "The price per night for a standard room."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL to the hotel's primary image.",
+          "format": "uri"
+        },
+        "imageHint": {
+          "type": "string",
+          "description": "Keywords for AI to find a similar image."
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the hotel listing (e.g., 'pending', 'approved', 'denied')."
+        },
+        "partnerId": {
+          "type": "string",
+          "description": "Reference to Partner. (Relationship: Partner 1:N Hotel)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the hotel was added.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "city",
+        "address",
+        "description",
+        "rating",
+        "pricePerNight",
+        "imageUrl",
+        "status",
+        "partnerId",
+        "createdAt",
+        "imageHint"
+      ]
     }
   },
   "auth": {
@@ -498,6 +570,38 @@
             {
               "name": "userId",
               "description": "The Firebase Auth UID of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "hotels/{hotelId}",
+        "definition": {
+          "entityName": "Hotel",
+          "schema": {
+            "$ref": "#/backend/entities/Hotel"
+          },
+          "description": "Stores hotel data for admin management.",
+          "params": [
+            {
+              "name": "hotelId",
+              "description": "Unique identifier for the hotel."
+            }
+          ]
+        }
+      },
+      {
+        "path": "publicHotels/{hotelId}",
+        "definition": {
+          "entityName": "Hotel",
+          "schema": {
+            "$ref": "#/backend/entities/Hotel"
+          },
+          "description": "Stores approved hotel data for public viewing. This collection has public read access.",
+          "params": [
+            {
+              "name": "hotelId",
+              "description": "Unique identifier for the hotel."
             }
           ]
         }

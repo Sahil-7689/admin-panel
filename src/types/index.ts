@@ -47,3 +47,18 @@ export type ChartData = {
   month: string;
   value: number;
 };
+
+export type HotelData = {
+  id: string;
+  name: string;
+  city: string;
+  address: string;
+  description: string;
+  rating: number;
+  pricePerNight: number;
+  imageUrl: string;
+  status: 'pending' | 'approved' | 'denied';
+  partnerId: string;
+  createdAt: string;
+  imageHint: string;
+};

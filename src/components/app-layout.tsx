@@ -30,6 +30,7 @@ import {
   LogOut,
   Sparkles,
   Home,
+  Hotel,
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
@@ -40,6 +41,7 @@ const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { href: "/users", icon: Users, label: "Users" },
   { href: "/partners", icon: Building, label: "Partners" },
+  { href: "/hotels", icon: Hotel, label: "Hotels" },
   { href: "/vehicles", icon: Car, label: "Vehicles" },
   { href: "/packages", icon: Package, label: "Packages" },
   { href: "/events", icon: Calendar, label: "Events" },
