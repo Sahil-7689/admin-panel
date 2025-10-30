@@ -10,6 +10,7 @@ import { Loader2 } from "lucide-react";
 
 export default function AvailableHotelsPage() {
     const firestore = useFirestore();
+    // Correctly fetch from the publicHotels collection
     const publicHotelsCollection = useMemoFirebase(() => firestore && collection(firestore, 'publicHotels'), [firestore]);
     const { data: approvedHotels, isLoading } = useCollection<HotelData>(publicHotelsCollection);
 

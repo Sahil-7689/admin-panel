@@ -19,7 +19,7 @@ export default function HotelDetailPage() {
 
     const hotelDocRef = useMemoFirebase(() => {
         if (!firestore || !id) return null;
-        // Fetch from the public collection
+        // Fetch from the public collection for public viewing
         return doc(firestore, 'publicHotels', id as string);
     }, [firestore, id]);
 
