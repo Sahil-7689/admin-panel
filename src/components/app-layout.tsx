@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -71,17 +72,17 @@ function AppSidebar() {
         <SidebarMenu>
           {navItems.map((item) => (
             <SidebarMenuItem key={item.href}>
-              <Link href={item.href} passHref legacyBehavior>
-                <SidebarMenuButton
-                  as="a"
-                  isActive={pathname === item.href}
-                  tooltip={item.label}
-                  onClick={() => setOpenMobile(false)}
-                >
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === item.href}
+                tooltip={item.label}
+                onClick={() => setOpenMobile(false)}
+              >
+                <Link href={item.href}>
                   <item.icon />
                   <span>{item.label}</span>
-                </SidebarMenuButton>
-              </Link>
+                </Link>
+              </SidebarMenuButton>
             </SidebarMenuItem>
           ))}
         </SidebarMenu>
@@ -98,11 +99,11 @@ function AppSidebar() {
                 <p className="text-sm font-medium text-sidebar-foreground">Admin User</p>
                 <p className="text-xs text-sidebar-foreground/70">admin@example.com</p>
             </div>
-            <Link href="/login" passHref legacyBehavior>
-              <Button as="a" variant="ghost" size="icon" className={cn("ml-auto text-sidebar-foreground hover:text-sidebar-accent-foreground hover:bg-sidebar-accent group-data-[collapsible=icon]:opacity-0")}>
+            <Button asChild variant="ghost" size="icon" className={cn("ml-auto text-sidebar-foreground hover:text-sidebar-accent-foreground hover:bg-sidebar-accent group-data-[collapsible=icon]:opacity-0")}>
+              <Link href="/login">
                   <LogOut className="w-4 h-4" />
-              </Button>
-            </Link>
+              </Link>
+            </Button>
         </div>
       </SidebarFooter>
     </Sidebar>

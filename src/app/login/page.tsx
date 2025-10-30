@@ -75,8 +75,8 @@ export default function LoginPage() {
             <Image
                 src={loginBg.imageUrl}
                 alt="Login background"
-                layout="fill"
-                objectFit="cover"
+                fill
+                style={{objectFit:"cover"}}
                 data-ai-hint={loginBg.imageHint}
                 className="opacity-50"
             />
