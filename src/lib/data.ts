@@ -1,0 +1,128 @@
+import type { User, AuditLog, DashboardStats, ChartData } from "@/types";
+
+export const mockUsers: User[] = [
+  {
+    id: "usr_001",
+    name: "Jane Doe",
+    email: "jane.doe@example.com",
+    avatar: "user-avatar-1",
+    role: "Admin",
+    status: "Active",
+    lastLogin: "2024-07-29T10:00:00Z",
+    createdAt: "2023-01-15T09:30:00Z",
+  },
+  {
+    id: "usr_002",
+    name: "John Smith",
+    email: "john.smith@example.com",
+    avatar: "user-avatar-2",
+    role: "Member",
+    status: "Active",
+    lastLogin: "2024-07-28T15:20:00Z",
+    createdAt: "2023-02-20T11:00:00Z",
+  },
+  {
+    id: "usr_003",
+    name: "Emily Jones",
+    email: "emily.jones@example.com",
+    avatar: "user-avatar-3",
+    role: "Member",
+    status: "Banned",
+    lastLogin: "2024-05-10T12:00:00Z",
+    createdAt: "2023-03-10T14:00:00Z",
+  },
+  {
+    id: "usr_004",
+    name: "Michael Brown",
+    email: "michael.brown@example.com",
+    avatar: "user-avatar-4",
+    role: "Member",
+    status: "Active",
+    lastLogin: "2024-07-29T08:45:00Z",
+    createdAt: "2023-04-05T16:45:00Z",
+  },
+  {
+    id: "usr_005",
+    name: "Sarah Wilson",
+    email: "sarah.wilson@example.com",
+    avatar: "user-avatar-5",
+    role: "Admin",
+    status: "Active",
+    lastLogin: "2024-07-29T11:30:00Z",
+    createdAt: "2023-05-22T18:00:00Z",
+  },
+];
+
+export const mockAuditLogs: AuditLog[] = [
+  {
+    id: "log_001",
+    actor: {
+      id: "usr_001",
+      name: "Jane Doe",
+      email: "jane.doe@example.com",
+    },
+    action: "user.banned",
+    target: { type: "user", id: "usr_003" },
+    timestamp: "2024-07-29T14:00:00Z",
+  },
+  {
+    id: "log_002",
+    actor: {
+      id: "usr_005",
+      name: "Sarah Wilson",
+      email: "sarah.wilson@example.com",
+    },
+    action: "partner.approved",
+    target: { type: "partner", id: "prt_015" },
+    timestamp: "2024-07-29T13:30:00Z",
+  },
+  {
+    id: "log_003",
+    actor: {
+      id: "usr_001",
+      name: "Jane Doe",
+      email: "jane.doe@example.com",
+    },
+    action: "settings.updated",
+    target: { type: "appConfig", id: "singleton" },
+    timestamp: "2024-07-28T18:00:00Z",
+  },
+  {
+    id: "log_004",
+    actor: {
+      id: "usr_001",
+      name: "Jane Doe",
+      email: "jane.doe@example.com",
+    },
+    action: "hotel.deleted",
+    target: { type: "hotel", id: "htl_089" },
+    timestamp: "2024-07-28T17:45:00Z",
+  },
+];
+
+export const mockDashboardStats: DashboardStats = {
+  users: { total: 12530, growth: 12.5 },
+  partners: { total: 1250, growth: 5.2 },
+  bookings: { total: 8430, growth: -2.1 },
+  revenue: { total: 150345, growth: 15.8 },
+};
+
+export const mockRevenueData: ChartData[] = [
+  { month: "Jan", value: 12000 },
+  { month: "Feb", value: 15000 },
+  { month: "Mar", value: 18000 },
+  { month: "Apr", value: 16000 },
+  { month: "May", value: 21000 },
+  { month: "Jun", value: 25000 },
+  { month: "Jul", value: 23000 },
+];
+
+export const mockUserGrowthData: ChartData[] = [
+    { month: "Jan", value: 800 },
+    { month: "Feb", value: 950 },
+    { month: "Mar", value: 1100 },
+    { month: "Apr", value: 1200 },
+    { month: "May", value: 1400 },
+    { month: "Jun", value: 1600 },
+    { month: "Jul", value: 1850 },
+  ];

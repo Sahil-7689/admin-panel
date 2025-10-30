@@ -1,0 +1,49 @@
+export type User = {
+  id: string;
+  name: string;
+  email: string;
+  avatar: string;
+  role: "Admin" | "Member";
+  status: "Active" | "Banned";
+  lastLogin: string;
+  createdAt: string;
+};
+
+export type AuditLog = {
+  id: string;
+  actor: {
+    id: string;
+    name: string;
+    email: string;
+  };
+  action: string;
+  target: {
+    type: string;
+    id: string;
+  };
+  timestamp: string;
+};
+
+export type DashboardStats = {
+  users: {
+    total: number;
+    growth: number;
+  };
+  partners: {
+    total: number;
+    growth: number;
+  };
+  bookings: {
+    total: number;
+    growth: number;
+  };
+  revenue: {
+    total: number;
+    growth: number;
+  };
+};
+
+export type ChartData = {
+  month: string;
+  value: number;
+};
