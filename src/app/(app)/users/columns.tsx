@@ -1,8 +1,10 @@
+
 "use client";
 
 import { User } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
 import { MoreHorizontal, ArrowUpDown } from "lucide-react";
+import { format } from "date-fns";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -104,7 +106,7 @@ export const UserColumns: ColumnDef<User>[] = [
       </Button>
     ),
     cell: ({ row }) => {
-        return new Date(row.getValue("createdAt")).toLocaleDateString()
+        return format(new Date(row.getValue("createdAt")), "PPP")
     }
   },
   {
