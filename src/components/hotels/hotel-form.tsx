@@ -209,7 +209,7 @@ export function HotelForm({ onSubmit, onCancel }: HotelFormProps) {
                                             }} /></FormControl>
                                             <FormLabel className="text-sm font-normal">{item.label}</FormLabel>
                                             </FormItem>
-                                        ))} />))}
+                                        )} />))}
                                     </div><FormMessage /></FormItem>
                                 )} />
                             </div>
@@ -230,7 +230,7 @@ export function HotelForm({ onSubmit, onCancel }: HotelFormProps) {
                                 }} /></FormControl>
                                 <FormLabel className="text-sm font-normal">{item.label}</FormLabel>
                                 </FormItem>
-                            ))} />))}
+                            )} />))}
                         </div><FormMessage /></FormItem>
                 )} />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -288,4 +288,3 @@ export function HotelForm({ onSubmit, onCancel }: HotelFormProps) {
     </Form>
   );
 }
-
