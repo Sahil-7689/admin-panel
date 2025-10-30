@@ -1,0 +1,631 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user within the Firebase Admin Dashboard application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "userRole": {
+          "type": "string",
+          "description": "Role of the user within the application (e.g., 'admin', 'user')."
+        },
+        "isBanned": {
+          "type": "boolean",
+          "description": "Indicates whether the user is banned from accessing the application."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user account was created.",
+          "format": "date-time"
+        },
+        "lastLogin": {
+          "type": "string",
+          "description": "Timestamp indicating the user's last login.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "userRole",
+        "isBanned",
+        "createdAt"
+      ]
+    },
+    "Partner": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Partner",
+      "type": "object",
+      "description": "Represents a partner within the system, such as a hotel or vehicle provider.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the partner entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the partner."
+        },
+        "contactEmail": {
+          "type": "string",
+          "description": "Contact email address for the partner.",
+          "format": "email"
+        },
+        "isApproved": {
+          "type": "boolean",
+          "description": "Indicates whether the partner has been approved for participation."
+        },
+        "verificationStatus": {
+          "type": "string",
+          "description": "Status of the partner's verification (e.g., 'pending', 'verified', 'rejected')."
+        },
+        "listingIds": {
+          "type": "array",
+          "description": "References to Listings. (Relationship: Partner 1:N Listing)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "contactEmail",
+        "isApproved",
+        "verificationStatus"
+      ]
+    },
+    "Hotel": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Hotel",
+      "type": "object",
+      "description": "Represents a hotel listing within the system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the hotel entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the hotel."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the hotel."
+        },
+        "address": {
+          "type": "string",
+          "description": "Address of the hotel."
+        },
+        "contactEmail": {
+          "type": "string",
+          "description": "Contact email for the hotel.",
+          "format": "email"
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL to the hotel's image.",
+          "format": "uri"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the hotel (e.g., 'active', 'inactive')."
+        },
+        "partnerId": {
+          "type": "string",
+          "description": "Reference to Partner. (Relationship: Partner 1:N Hotel)"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "address",
+        "contactEmail",
+        "imageUrl",
+        "status",
+        "partnerId"
+      ]
+    },
+    "Vehicle": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Vehicle",
+      "type": "object",
+      "description": "Represents a vehicle listing within the system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the vehicle entity."
+        },
+        "make": {
+          "type": "string",
+          "description": "Make of the vehicle."
+        },
+        "model": {
+          "type": "string",
+          "description": "Model of the vehicle."
+        },
+        "year": {
+          "type": "number",
+          "description": "Manufacturing year of the vehicle."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL to the vehicle's image.",
+          "format": "uri"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the vehicle (e.g., 'available', 'rented')."
+        },
+        "partnerId": {
+          "type": "string",
+          "description": "Reference to Partner. (Relationship: Partner 1:N Vehicle)"
+        }
+      },
+      "required": [
+        "id",
+        "make",
+        "model",
+        "year",
+        "imageUrl",
+        "status",
+        "partnerId"
+      ]
+    },
+    "Package": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Package",
+      "type": "object",
+      "description": "Represents a travel package offered within the system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the package entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the travel package."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the travel package."
+        },
+        "price": {
+          "type": "number",
+          "description": "Price of the travel package."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL to the package's image.",
+          "format": "uri"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the package (e.g., 'available', 'sold out')."
+        },
+        "partnerId": {
+          "type": "string",
+          "description": "Reference to Partner. (Relationship: Partner 1:N Package)"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "price",
+        "imageUrl",
+        "status",
+        "partnerId"
+      ]
+    },
+    "Event": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Event",
+      "type": "object",
+      "description": "Represents an event within the system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the event entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the event."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the event."
+        },
+        "startTime": {
+          "type": "string",
+          "description": "Start time of the event.",
+          "format": "date-time"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "End time of the event.",
+          "format": "date-time"
+        },
+        "location": {
+          "type": "string",
+          "description": "Location of the event."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "startTime",
+        "endTime",
+        "location"
+      ]
+    },
+    "Cashback": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Cashback",
+      "type": "object",
+      "description": "Represents a cashback transaction.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the cashback entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Cashback)"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount of the cashback."
+        },
+        "issueDate": {
+          "type": "string",
+          "description": "Date when the cashback was issued.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the cashback (e.g., 'pending', 'completed')."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "amount",
+        "issueDate",
+        "status"
+      ]
+    },
+    "Payout": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Payout",
+      "type": "object",
+      "description": "Represents a payout to a partner.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the payout entity."
+        },
+        "partnerId": {
+          "type": "string",
+          "description": "Reference to Partner. (Relationship: Partner 1:N Payout)"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount of the payout."
+        },
+        "payoutDate": {
+          "type": "string",
+          "description": "Date when the payout was processed.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the payout (e.g., 'pending', 'completed', 'failed')."
+        }
+      },
+      "required": [
+        "id",
+        "partnerId",
+        "amount",
+        "payoutDate",
+        "status"
+      ]
+    },
+    "AuditLog": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AuditLog",
+      "type": "object",
+      "description": "Represents an audit log entry for admin actions.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the audit log entry."
+        },
+        "actorId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N AuditLog)  The ID of the user who performed the action."
+        },
+        "action": {
+          "type": "string",
+          "description": "Description of the action performed."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of when the action was performed.",
+          "format": "date-time"
+        },
+        "target": {
+          "type": "string",
+          "description": "The target of the action (e.g., user ID, hotel ID)."
+        }
+      },
+      "required": [
+        "id",
+        "actorId",
+        "action",
+        "timestamp",
+        "target"
+      ]
+    },
+    "AppConfig": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AppConfig",
+      "type": "object",
+      "description": "Represents application-wide configuration settings.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the app config entity."
+        },
+        "configKey": {
+          "type": "string",
+          "description": "Key for the configuration setting."
+        },
+        "configValue": {
+          "type": "string",
+          "description": "Value for the configuration setting."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of what the config setting controls."
+        }
+      },
+      "required": [
+        "id",
+        "configKey",
+        "configValue",
+        "description"
+      ]
+    },
+    "Listing": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Listing",
+      "type": "object",
+      "description": "Represents a generic listing that can be associated with a Partner.  This allows for a flexible way to represent Hotels, Vehicles, and Packages in a unified way.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the listing."
+        },
+        "partnerId": {
+          "type": "string",
+          "description": "Reference to Partner. (Relationship: Partner 1:N Listing)"
+        },
+        "listingType": {
+          "type": "string",
+          "description": "Type of listing (e.g., 'hotel', 'vehicle', 'package')"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the listing."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the listing."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL to the listing's image.",
+          "format": "uri"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the listing (e.g., 'active', 'inactive', 'pending')"
+        },
+        "details": {
+          "type": "string",
+          "description": "Detailed information about the listing stored as a JSON string."
+        },
+        "isApproved": {
+          "type": "boolean",
+          "description": "Indicates if the listing has been approved by an admin."
+        }
+      },
+      "required": [
+        "id",
+        "partnerId",
+        "listingType",
+        "name",
+        "description",
+        "imageUrl",
+        "status",
+        "details"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user data.  The 'userId' parameter is the Firebase Auth UID.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "partners/{partnerId}",
+        "definition": {
+          "entityName": "Partner",
+          "schema": {
+            "$ref": "#/backend/entities/Partner"
+          },
+          "description": "Stores partner data.",
+          "params": [
+            {
+              "name": "partnerId",
+              "description": "Unique identifier for the partner."
+            }
+          ]
+        }
+      },
+      {
+        "path": "listings/{listingId}",
+        "definition": {
+          "entityName": "Listing",
+          "schema": {
+            "$ref": "#/backend/entities/Listing"
+          },
+          "description": "Stores listing data (hotels, vehicles, packages). Includes denormalized 'isApproved' to control visibility to users.",
+          "params": [
+            {
+              "name": "listingId",
+              "description": "Unique identifier for the listing."
+            }
+          ]
+        }
+      },
+      {
+        "path": "events/{eventId}",
+        "definition": {
+          "entityName": "Event",
+          "schema": {
+            "$ref": "#/backend/entities/Event"
+          },
+          "description": "Stores event data.",
+          "params": [
+            {
+              "name": "eventId",
+              "description": "Unique identifier for the event."
+            }
+          ]
+        }
+      },
+      {
+        "path": "users/{userId}/cashbacks/{cashbackId}",
+        "definition": {
+          "entityName": "Cashback",
+          "schema": {
+            "$ref": "#/backend/entities/Cashback"
+          },
+          "description": "Stores cashback data for a specific user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the user."
+            },
+            {
+              "name": "cashbackId",
+              "description": "Unique identifier for the cashback entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "partners/{partnerId}/payouts/{payoutId}",
+        "definition": {
+          "entityName": "Payout",
+          "schema": {
+            "$ref": "#/backend/entities/Payout"
+          },
+          "description": "Stores payout data for a specific partner.",
+          "params": [
+            {
+              "name": "partnerId",
+              "description": "Unique identifier for the partner."
+            },
+            {
+              "name": "payoutId",
+              "description": "Unique identifier for the payout entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "auditLogs/{auditLogId}",
+        "definition": {
+          "entityName": "AuditLog",
+          "schema": {
+            "$ref": "#/backend/entities/AuditLog"
+          },
+          "description": "Stores audit log entries for admin actions.",
+          "params": [
+            {
+              "name": "auditLogId",
+              "description": "Unique identifier for the audit log entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "appConfigs/{appConfigId}",
+        "definition": {
+          "entityName": "AppConfig",
+          "schema": {
+            "$ref": "#/backend/entities/AppConfig"
+          },
+          "description": "Stores application-wide configuration settings.",
+          "params": [
+            {
+              "name": "appConfigId",
+              "description": "Unique identifier for the app config entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "roles_admin/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Documents in this collection indicate that a user is an admin. Existence is sufficient; content is irrelevant.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "This Firestore structure is designed to support the Firebase Admin Dashboard application, focusing on security, scalability, and maintainability. It incorporates the principles of Authorization Independence, Structural Segregation, Access Modeling, and Data Clarity.\n\n**Authorization Independence:**\n*   The structure avoids hierarchical authorization dependencies (no `get()` calls in security rules) by denormalizing relevant authorization data. For example, the `Listings` collection stores a denormalized `isApproved` field, enabling users to view approved hotels in real time without complex rule evaluations that involve traversing to parent documents.\n\n**Structural Segregation:**\n*   Data with different access requirements is separated into different collections. This simplifies security rules and enhances clarity. For example, user data is stored in `users/{uid}`, partner data in `partners/{partnerId}`, and listings in `listings/{listingId}`.\n\n**Access Modeling:**\n*   Path-based ownership is used for user-owned data (e.g., `/users/{userId}/cashbacks/{cashbackId}`).\n*   The `listings` collection has an `isApproved` field that lets user view the approved hotel details and when approved it should be reflexed on real time on the user side.\n*   Global roles are managed using the existence of documents in dedicated collections (e.g., `/roles_admin/{uid}`).\n\n**QAPs (Rules are not Filters):**\n*   The segregation of data based on access requirements enables secure `list` operations. For example, a user can only list hotels which are approved.\n\n**Invariants:**\n*   The structure supports data integrity by enforcing ownership, timestamps, and denormalized data through security rules.\n\nThis structure facilitates simple, robust, and easily debuggable security rules."
+  }
+}
