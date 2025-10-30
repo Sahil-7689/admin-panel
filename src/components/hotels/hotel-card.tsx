@@ -9,6 +9,7 @@ import { Star, MapPin } from "lucide-react";
 import { AmenityIcon } from "./amenity-icon";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
+import Link from "next/link";
 
 export function HotelCard({ hotel }: { hotel: HotelData }) {
     // For demonstration, we'll use a placeholder. In a real app, each hotel would have its own image.
@@ -58,9 +59,12 @@ export function HotelCard({ hotel }: { hotel: HotelData }) {
                     <p className="text-xs text-muted-foreground">Starts from</p>
                     <p className="font-bold text-lg">₹{minPrice.toLocaleString()}<span className="text-xs font-normal">/night</span></p>
                  </div>
-                 <Button>View Deal</Button>
+                 <Button asChild>
+                    <Link href={`/hotels/${hotel.id}`}>View Deal</Link>
+                 </Button>
             </CardFooter>
         </Card>
     )
 }
 
+    

@@ -21,40 +21,92 @@ import {
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { HotelForm } from "@/components/hotels/hotel-form";
-import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { format } from "date-fns";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { CheckCircle2, Wifi, ParkingSquare, Sprout, Dumbbell, Utensils, XCircle, Star } from "lucide-react";
-import { initialHotels, type HotelData, type RoomType } from "@/lib/hotel-data";
+import { CheckCircle2, Star, XCircle } from "lucide-react";
 import { AmenityIcon } from "@/components/hotels/amenity-icon";
+import { useCollection, useFirestore, useMemoFirebase, updateDocumentNonBlocking } from "@/firebase";
+import { collection, doc, query, where } from "firebase/firestore";
+import type { HotelData } from "@/lib/hotel-data";
+import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { Badge } from "@/components/ui/badge";
 
 export default function HotelsPage() {
-    const [hotels, setHotels] = useState<HotelData[]>(initialHotels);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [selectedRequest, setSelectedRequest] = useState<HotelData | null>(null);
+    const firestore = useFirestore();
+
+    const hotelsCollection = useMemoFirebase(() => {
+        if (!firestore) return null;
+        return collection(firestore, 'hotels');
+    }, [firestore]);
+    
+    const pendingQuery = useMemoFirebase(() => hotelsCollection && query(hotelsCollection, where('status', '==', 'pending')), [hotelsCollection]);
+    const approvedQuery = useMemoFirebase(() => hotelsCollection && query(hotelsCollection, where('status', '==', 'approved')), [hotelsCollection]);
+    const deniedQuery = useMemoFirebase(() => hotelsCollection && query(hotelsCollection, where('status', '==', 'denied')), [hotelsCollection]);
+
+    const { data: pendingRequests, isLoading: pendingLoading } = useCollection<HotelData>(pendingQuery);
+    const { data: approvedHotels, isLoading: approvedLoading } = useCollection<HotelData>(approvedQuery);
+    const { data: deniedHotels, isLoading: deniedLoading } = useCollection<HotelData>(deniedQuery);
 
     const handleAddNewHotel = (newHotelData: any) => {
-        const newHotel: HotelData = {
+        if (!hotelsCollection) return;
+        const newHotel: Omit<HotelData, 'id'> = {
             ...newHotelData,
             starRating: parseInt(newHotelData.starRating, 10),
-            id: `HTL-${String(hotels.length + 1).padStart(3, '0')}`,
             status: 'pending' as const,
             requestDate: new Date().toISOString(),
         };
-        setHotels(prev => [newHotel, ...prev]);
+        addDocumentNonBlocking(hotelsCollection, newHotel);
         setIsFormOpen(false);
     };
 
     const handleStatusChange = (id: string, status: 'approved' | 'denied') => {
-        setHotels(prev => prev.map(req => req.id === id ? { ...req, status } : req));
+        if (!firestore) return;
+        const hotelDocRef = doc(firestore, 'hotels', id);
+        updateDocumentNonBlocking(hotelDocRef, { status });
         setSelectedRequest(null);
     };
 
-    const pendingRequests = hotels.filter(h => h.status === 'pending');
-    const approvedHotels = hotels.filter(h => h.status === 'approved');
-    const deniedHotels = hotels.filter(h => h.status === 'denied');
+    const renderTable = (hotels: HotelData[] | null, isLoading: boolean, type: 'pending' | 'approved' | 'denied') => {
+        if (isLoading) {
+            return <p>Loading...</p>
+        }
+        return (
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>Hotel Name</TableHead>
+                        <TableHead>City</TableHead>
+                        {type === 'approved' && <TableHead>Rating</TableHead>}
+                        <TableHead>{type === 'pending' ? 'Request' : type === 'approved' ? 'Approval' : 'Denial'} Date</TableHead>
+                        <TableHead>Actions</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {hotels && hotels.length > 0 ? hotels.map((hotel) => (
+                    <TableRow key={hotel.id}>
+                        <TableCell>{hotel.hotelName}</TableCell>
+                        <TableCell>{hotel.city}</TableCell>
+                        {type === 'approved' && <TableCell className="flex items-center">
+                            {hotel.starRating} <Star className="w-4 h-4 ml-1 fill-yellow-400 text-yellow-500" />
+                        </TableCell>}
+                        <TableCell>{format(new Date(hotel.requestDate), 'PPP')}</TableCell>
+                        <TableCell>
+                            <Button variant="outline" size="sm" onClick={() => setSelectedRequest(hotel)}>View Details</Button>
+                        </TableCell>
+                    </TableRow>
+                    )) : (
+                        <TableRow>
+                            <TableCell colSpan={5} className="text-center">No {type} hotels.</TableCell>
+                        </TableRow>
+                    )}
+                </TableBody>
+            </Table>
+        )
+    }
 
 
     return (
@@ -78,34 +130,7 @@ export default function HotelsPage() {
                         <CardDescription>Review and process new hotel listing applications.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Hotel ID</TableHead>
-                                <TableHead>Hotel Name</TableHead>
-                                <TableHead>City</TableHead>
-                                <TableHead>Request Date</TableHead>
-                                <TableHead>Actions</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {pendingRequests.length > 0 ? pendingRequests.map((hotel) => (
-                            <TableRow key={hotel.id}>
-                                <TableCell>{hotel.id}</TableCell>
-                                <TableCell>{hotel.hotelName}</TableCell>
-                                <TableCell>{hotel.city}</TableCell>
-                                <TableCell>{format(new Date(hotel.requestDate), 'PPP')}</TableCell>
-                                <TableCell>
-                                    <Button variant="outline" size="sm" onClick={() => setSelectedRequest(hotel)}>View Details</Button>
-                                </TableCell>
-                            </TableRow>
-                            )) : (
-                                <TableRow>
-                                    <TableCell colSpan={5} className="text-center">No pending requests.</TableCell>
-                                </TableRow>
-                            )}
-                        </TableBody>
-                    </Table>
+                        {renderTable(pendingRequests, pendingLoading, 'pending')}
                     </CardContent>
                 </Card>
             </TabsContent>
@@ -117,36 +142,7 @@ export default function HotelsPage() {
                         <CardDescription>Manage all approved hotel properties.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Hotel ID</TableHead>
-                                <TableHead>Hotel Name</TableHead>
-                                <TableHead>City</TableHead>
-                                <TableHead>Rating</TableHead>
-                                <TableHead>Actions</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {approvedHotels.length > 0 ? approvedHotels.map((hotel) => (
-                            <TableRow key={hotel.id}>
-                                <TableCell>{hotel.id}</TableCell>
-                                <TableCell>{hotel.hotelName}</TableCell>
-                                <TableCell>{hotel.city}</TableCell>
-                                <TableCell className="flex items-center">
-                                    {hotel.starRating} <Star className="w-4 h-4 ml-1 fill-yellow-400 text-yellow-500" />
-                                </TableCell>
-                                <TableCell>
-                                    <Button variant="outline" size="sm">Edit</Button>
-                                </TableCell>
-                            </TableRow>
-                            )) : (
-                                <TableRow>
-                                    <TableCell colSpan={5} className="text-center">No approved hotels.</TableCell>
-                                </TableRow>
-                            )}
-                        </TableBody>
-                    </Table>
+                        {renderTable(approvedHotels, approvedLoading, 'approved')}
                     </CardContent>
                 </Card>
             </TabsContent>
@@ -158,30 +154,7 @@ export default function HotelsPage() {
                         <CardDescription>History of denied hotel applications.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Hotel ID</TableHead>
-                                <TableHead>Hotel Name</TableHead>
-                                <TableHead>City</TableHead>
-                                <TableHead>Denial Date</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {deniedHotels.length > 0 ? deniedHotels.map((hotel) => (
-                            <TableRow key={hotel.id}>
-                                <TableCell>{hotel.id}</TableCell>
-                                <TableCell>{hotel.hotelName}</TableCell>
-                                <TableCell>{hotel.city}</TableCell>
-                                <TableCell>{format(new Date(hotel.requestDate), 'PPP')}</TableCell>
-                            </TableRow>
-                            )) : (
-                                <TableRow>
-                                    <TableCell colSpan={4} className="text-center">No denied hotels.</TableCell>
-                                </TableRow>
-                            )}
-                        </TableBody>
-                    </Table>
+                        {renderTable(deniedHotels, deniedLoading, 'denied')}
                     </CardContent>
                 </Card>
             </TabsContent>
@@ -292,14 +265,16 @@ export default function HotelsPage() {
                         </div>
                     </ScrollArea>
                 )}
-                <DialogFooter className="mt-4">
+                {selectedRequest && selectedRequest.status === 'pending' && <DialogFooter className="mt-4">
                     <Button variant="outline" onClick={() => setSelectedRequest(null)}>Close</Button>
                     <Button variant="destructive" onClick={() => handleStatusChange(selectedRequest!.id, 'denied')}>Deny</Button>
                     <Button onClick={() => handleStatusChange(selectedRequest!.id, 'approved')}>Approve</Button>
-                </DialogFooter>
+                </DialogFooter>}
             </DialogContent>
         </Dialog>
       </main>
     </div>
   );
 }
+
+    

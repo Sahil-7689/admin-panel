@@ -1,22 +1,17 @@
 
 'use client';
 
-import { AmenityIcon } from "@/components/hotels/amenity-icon";
 import { HotelCard } from "@/components/hotels/hotel-card";
-import { initialHotels, type HotelData } from "@/lib/hotel-data";
-import { Badge } from "@/components/ui/badge";
+import type { HotelData } from "@/lib/hotel-data";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { Star } from "lucide-react";
-import Image from "next/image";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { useState } from "react";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { collection, query, where } from "firebase/firestore";
 
 export default function AvailableHotelsPage() {
-    const [approvedHotels] = useState<HotelData[]>(() => initialHotels.filter(h => h.status === 'approved'));
-    const hotelImage = PlaceHolderImages.find(p => p.id === 'banner-promo-1');
-
+    const firestore = useFirestore();
+    const hotelsCollection = useMemoFirebase(() => firestore && collection(firestore, 'hotels'), [firestore]);
+    const approvedHotelsQuery = useMemoFirebase(() => hotelsCollection && query(hotelsCollection, where('status', '==', 'approved')), [hotelsCollection]);
+    const { data: approvedHotels, isLoading } = useCollection<HotelData>(approvedHotelsQuery);
 
     return (
         <div className="bg-muted/40">
@@ -29,9 +24,10 @@ export default function AvailableHotelsPage() {
                 </div>
             </header>
             <main className="container mx-auto px-4 py-8">
-                <h2 className="text-xl font-semibold mb-6">Available Hotels ({approvedHotels.length})</h2>
+                <h2 className="text-xl font-semibold mb-6">Available Hotels ({approvedHotels?.length || 0})</h2>
+                {isLoading && <p>Loading hotels...</p>}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                    {approvedHotels.map(hotel => (
+                    {approvedHotels?.map(hotel => (
                         <HotelCard key={hotel.id} hotel={hotel} />
                     ))}
                 </div>
@@ -39,3 +35,5 @@ export default function AvailableHotelsPage() {
         </div>
     );
 }
+
+    

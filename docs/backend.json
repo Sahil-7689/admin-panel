@@ -91,50 +91,45 @@
       "type": "object",
       "description": "Represents a hotel listing within the system.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the hotel entity."
+        "hotelName": { "type": "string" },
+        "starRating": { "type": "number" },
+        "description": { "type": "string" },
+        "country": { "type": "string" },
+        "state": { "type": "string" },
+        "city": { "type": "string" },
+        "addressLine": { "type": "string" },
+        "pinCode": { "type": "string" },
+        "propertyAmenities": { "type": "array", "items": { "type": "string" } },
+        "checkInTime": { "type": "string" },
+        "checkOutTime": { "type": "string" },
+        "contactName": { "type": "string" },
+        "contactPhone": { "type": "string" },
+        "contactEmail": { "type": "string", "format": "email" },
+        "cancellationPolicy": { "type": "string" },
+        "houseRules": { "type": "string" },
+        "roomTypes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "roomName": { "type": "string" },
+              "occupancy": { "type": "number" },
+              "bedType": { "type": "string" },
+              "basePricePerNight": { "type": "number" },
+              "availableRooms": { "type": "number" },
+              "amenities": { "type": "array", "items": { "type": "string" } },
+              "refundable": { "type": "string" }
+            },
+            "required": ["roomName", "occupancy", "bedType", "basePricePerNight", "availableRooms", "refundable"]
+          }
         },
-        "name": {
-          "type": "string",
-          "description": "Name of the hotel."
-        },
-        "description": {
-          "type": "string",
-          "description": "Description of the hotel."
-        },
-        "address": {
-          "type": "string",
-          "description": "Address of the hotel."
-        },
-        "contactEmail": {
-          "type": "string",
-          "description": "Contact email for the hotel.",
-          "format": "email"
-        },
-        "imageUrl": {
-          "type": "string",
-          "description": "URL to the hotel's image.",
-          "format": "uri"
-        },
-        "status": {
-          "type": "string",
-          "description": "Status of the hotel (e.g., 'active', 'inactive')."
-        },
-        "partnerId": {
-          "type": "string",
-          "description": "Reference to Partner. (Relationship: Partner 1:N Hotel)"
-        }
+        "status": { "type": "string", "enum": ["pending", "approved", "denied"] },
+        "requestDate": { "type": "string", "format": "date-time" }
       },
       "required": [
-        "id",
-        "name",
-        "description",
-        "address",
-        "contactEmail",
-        "imageUrl",
-        "status",
-        "partnerId"
+        "hotelName", "starRating", "country", "state", "city", "addressLine", "pinCode", 
+        "checkInTime", "checkOutTime", "contactName", "contactPhone", "contactEmail", "roomTypes",
+        "status", "requestDate"
       ]
     },
     "Vehicle": {
@@ -408,61 +403,6 @@
         "configValue",
         "description"
       ]
-    },
-    "Listing": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Listing",
-      "type": "object",
-      "description": "Represents a generic listing that can be associated with a Partner.  This allows for a flexible way to represent Hotels, Vehicles, and Packages in a unified way.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the listing."
-        },
-        "partnerId": {
-          "type": "string",
-          "description": "Reference to Partner. (Relationship: Partner 1:N Listing)"
-        },
-        "listingType": {
-          "type": "string",
-          "description": "Type of listing (e.g., 'hotel', 'vehicle', 'package')"
-        },
-        "name": {
-          "type": "string",
-          "description": "Name of the listing."
-        },
-        "description": {
-          "type": "string",
-          "description": "Description of the listing."
-        },
-        "imageUrl": {
-          "type": "string",
-          "description": "URL to the listing's image.",
-          "format": "uri"
-        },
-        "status": {
-          "type": "string",
-          "description": "Status of the listing (e.g., 'active', 'inactive', 'pending')"
-        },
-        "details": {
-          "type": "string",
-          "description": "Detailed information about the listing stored as a JSON string."
-        },
-        "isApproved": {
-          "type": "boolean",
-          "description": "Indicates if the listing has been approved by an admin."
-        }
-      },
-      "required": [
-        "id",
-        "partnerId",
-        "listingType",
-        "name",
-        "description",
-        "imageUrl",
-        "status",
-        "details"
-      ]
     }
   },
   "auth": {
@@ -506,17 +446,17 @@
         }
       },
       {
-        "path": "listings/{listingId}",
+        "path": "hotels/{hotelId}",
         "definition": {
-          "entityName": "Listing",
+          "entityName": "Hotel",
           "schema": {
-            "$ref": "#/backend/entities/Listing"
+            "$ref": "#/backend/entities/Hotel"
           },
-          "description": "Stores listing data (hotels, vehicles, packages). Includes denormalized 'isApproved' to control visibility to users.",
+          "description": "Stores hotel data.",
           "params": [
             {
-              "name": "listingId",
-              "description": "Unique identifier for the listing."
+              "name": "hotelId",
+              "description": "Unique identifier for the hotel."
             }
           ]
         }
@@ -625,7 +565,8 @@
           ]
         }
       }
-    ],
-    "reasoning": "This Firestore structure is designed to support the Firebase Admin Dashboard application, focusing on security, scalability, and maintainability. It incorporates the principles of Authorization Independence, Structural Segregation, Access Modeling, and Data Clarity.\n\n**Authorization Independence:**\n*   The structure avoids hierarchical authorization dependencies (no `get()` calls in security rules) by denormalizing relevant authorization data. For example, the `Listings` collection stores a denormalized `isApproved` field, enabling users to view approved hotels in real time without complex rule evaluations that involve traversing to parent documents.\n\n**Structural Segregation:**\n*   Data with different access requirements is separated into different collections. This simplifies security rules and enhances clarity. For example, user data is stored in `users/{uid}`, partner data in `partners/{partnerId}`, and listings in `listings/{listingId}`.\n\n**Access Modeling:**\n*   Path-based ownership is used for user-owned data (e.g., `/users/{userId}/cashbacks/{cashbackId}`).\n*   The `listings` collection has an `isApproved` field that lets user view the approved hotel details and when approved it should be reflexed on real time on the user side.\n*   Global roles are managed using the existence of documents in dedicated collections (e.g., `/roles_admin/{uid}`).\n\n**QAPs (Rules are not Filters):**\n*   The segregation of data based on access requirements enables secure `list` operations. For example, a user can only list hotels which are approved.\n\n**Invariants:**\n*   The structure supports data integrity by enforcing ownership, timestamps, and denormalized data through security rules.\n\nThis structure facilitates simple, robust, and easily debuggable security rules."
+    ]
   }
 }
+
+    
