@@ -5,7 +5,9 @@ import React, { useMemo, type ReactNode } from 'react';
 import { FirebaseProvider } from '@/firebase/provider';
 import { initializeFirebase } from '@/firebase';
 
-export function FirebaseClientProvider({ children }: FirebaseClientProviderProps) {
+// This provider is responsible for initializing Firebase on the client side.
+// It ensures that Firebase is only initialized once.
+export function FirebaseClientProvider({ children }: { children: ReactNode; }) {
   const firebaseServices = useMemo(() => {
     return initializeFirebase();
   }, []); 
@@ -19,8 +21,4 @@ export function FirebaseClientProvider({ children }: FirebaseClientProviderProps
       {children}
     </FirebaseProvider>
   );
-}
-
-interface FirebaseClientProviderProps {
-  children: ReactNode;
 }

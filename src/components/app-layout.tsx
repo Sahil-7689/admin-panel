@@ -31,35 +31,51 @@ import {
   Sparkles,
   Home,
   Hotel,
+  Ticket,
+  Contact,
+  CreditCard,
+  History,
+  BookUser,
+  PanelTop,
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { cn } from "@/lib/utils";
+import { useAuth, useUser } from "@/firebase";
+import { signOut } from "firebase/auth";
+import { useRouter } from "next/navigation";
 
 const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { href: "/users", icon: Users, label: "Users" },
   { href: "/partners", icon: Building, label: "Partners" },
-  { href: "/hotels", icon: Hotel, label: "Hotels" },
   { href: "/vehicles", icon: Car, label: "Vehicles" },
   { href: "/packages", icon: Package, label: "Packages" },
-  { href: "/events", icon: Calendar, label: "Events" },
-  { href: "/cashbacks", icon: Percent, label: "Cashbacks" },
-  { href: "/content", icon: FileText, label: "Content" },
+  { href: "/bookings", icon: Ticket, label: "Bookings" },
+  { href: "/enquiries", icon: Contact, label: "Enquiries" },
+  { href: "/payouts", icon: CreditCard, label: "Payouts" },
+  { href: "/app-configs", icon: Settings, label: "App Configs" },
   { href: "/reports", icon: FileText, label: "Reports" },
-  { href: "/audit-logs", icon: FileClock, label: "Audit Logs" },
-  { href: "/settings", icon: Settings, label: "Settings" },
+  { href: "/audit-logs", icon: History, label: "Audit Logs" },
+  { href: "/roles", icon: BookUser, label: "Roles" },
+  { href: "/content", icon: PanelTop, label: "Content" },
 ];
 
-const userNavItems = [
-    { href: "/available-hotels", icon: Home, label: "View User Site" },
-]
 
 function AppSidebar() {
   const pathname = usePathname();
   const { setOpenMobile } = useSidebar();
-  const mainUserAvatar = PlaceHolderImages.find(p => p.id === 'user-avatar-main');
+  const { user } = useUser();
+  const auth = useAuth();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    router.push('/login');
+  }
+
+  const userImage = PlaceHolderImages.find(p => p.id === 'user-avatar-main');
 
   return (
     <Sidebar>
@@ -68,9 +84,9 @@ function AppSidebar() {
           <Sparkles className="w-8 h-8 text-accent" />
           <div className="flex flex-col">
             <h2 className="font-headline text-lg font-semibold tracking-tight text-sidebar-foreground">
-              Firebase Admin
+              Admin Panel
             </h2>
-            <p className="text-xs text-sidebar-foreground/70">Dashboard</p>
+            <p className="text-xs text-sidebar-foreground/70">Travel & Leisure</p>
           </div>
         </div>
       </SidebarHeader>
@@ -80,7 +96,7 @@ function AppSidebar() {
             <SidebarMenuItem key={item.href}>
               <SidebarMenuButton
                 asChild
-                isActive={pathname === item.href}
+                isActive={pathname.startsWith(item.href)}
                 tooltip={item.label}
                 onClick={() => setOpenMobile(false)}
               >
@@ -92,43 +108,21 @@ function AppSidebar() {
             </SidebarMenuItem>
           ))}
         </SidebarMenu>
-         <SidebarMenu className="mt-auto">
-            <SidebarMenuItem>
-                <span className="text-xs text-sidebar-foreground/70 px-2">User View</span>
-            </SidebarMenuItem>
-           {userNavItems.map((item) => (
-            <SidebarMenuItem key={item.href}>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname === item.href}
-                tooltip={item.label}
-                onClick={() => setOpenMobile(false)}
-              >
-                <Link href={item.href} target="_blank">
-                  <item.icon />
-                  <span>{item.label}</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
-        </SidebarMenu>
       </SidebarContent>
       <SidebarFooter>
         <div className="flex items-center gap-3 w-full p-2 transition-colors duration-200 rounded-md hover:bg-sidebar-accent">
-            {mainUserAvatar && (
+            {userImage && (
                 <Avatar className="h-8 w-8">
-                    <AvatarImage src={mainUserAvatar.imageUrl} />
-                    <AvatarFallback>AD</AvatarFallback>
+                    <AvatarImage src={user?.photoURL || userImage.imageUrl} />
+                    <AvatarFallback>{user?.email?.[0].toUpperCase() || 'A'}</AvatarFallback>
                 </Avatar>
             )}
             <div className={cn("flex flex-col transition-opacity duration-200 group-data-[collapsible=icon]:opacity-0")}>
-                <p className="text-sm font-medium text-sidebar-foreground">Admin User</p>
-                <p className="text-xs text-sidebar-foreground/70">admin@example.com</p>
+                <p className="text-sm font-medium text-sidebar-foreground">{user?.displayName || 'Admin User'}</p>
+                <p className="text-xs text-sidebar-foreground/70">{user?.email}</p>
             </div>
-            <Button asChild variant="ghost" size="icon" className={cn("ml-auto text-sidebar-foreground hover:text-sidebar-accent-foreground hover:bg-sidebar-accent group-data-[collapsible=icon]:opacity-0")}>
-              <Link href="/login">
-                  <LogOut className="w-4 h-4" />
-              </Link>
+            <Button onClick={handleLogout} variant="ghost" size="icon" className={cn("ml-auto text-sidebar-foreground hover:text-sidebar-accent-foreground hover:bg-sidebar-accent group-data-[collapsible=icon]:opacity-0")}>
+              <LogOut className="w-4 h-4" />
             </Button>
         </div>
       </SidebarFooter>
