@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import Link from "next/link";
@@ -29,6 +30,7 @@ import {
   Building2,
   LogOut,
   Sparkles,
+  Home,
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
@@ -49,6 +51,10 @@ const navItems = [
   { href: "/audit-logs", icon: FileClock, label: "Audit Logs" },
   { href: "/settings", icon: Settings, label: "Settings" },
 ];
+
+const userNavItems = [
+    { href: "/available-hotels", icon: Home, label: "View User Site" },
+]
 
 function AppSidebar() {
   const pathname = usePathname();
@@ -79,6 +85,26 @@ function AppSidebar() {
                 onClick={() => setOpenMobile(false)}
               >
                 <Link href={item.href}>
+                  <item.icon />
+                  <span>{item.label}</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+         <SidebarMenu className="mt-auto">
+            <SidebarMenuItem>
+                <span className="text-xs text-sidebar-foreground/70 px-2">User View</span>
+            </SidebarMenuItem>
+           {userNavItems.map((item) => (
+            <SidebarMenuItem key={item.href}>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === item.href}
+                tooltip={item.label}
+                onClick={() => setOpenMobile(false)}
+              >
+                <Link href={item.href} target="_blank">
                   <item.icon />
                   <span>{item.label}</span>
                 </Link>
