@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -64,7 +65,8 @@ export function useCollection<T = any>(
   const [error, setError] = useState<FirestoreError | Error | null>(null);
 
   useEffect(() => {
-    if (!memoizedTargetRefOrQuery || isUserLoading) {
+    // Wait for the user to be loaded and for the query to be available
+    if (isUserLoading || !memoizedTargetRefOrQuery) {
       setData(null);
       setIsLoading(true);
       setError(null);

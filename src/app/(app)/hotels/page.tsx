@@ -72,6 +72,7 @@ export default function HotelsPage() {
             const publicHotelDocRef = doc(firestore, 'publicHotels', hotel.id);
             // Ensure the status is 'approved' for the public collection
             const publicHotelData = { ...hotel, status: 'approved' };
+            delete publicHotelData.id; // Don't store the ID in the document body
             setDocumentNonBlocking(publicHotelDocRef, publicHotelData, { merge: true });
         }
         setSelectedRequest(null);
@@ -288,5 +289,3 @@ export default function HotelsPage() {
     </div>
   );
 }
-
-    
