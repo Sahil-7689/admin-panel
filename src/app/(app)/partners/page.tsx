@@ -16,22 +16,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
-
-const requests = [
-  {
-    id: "REQ-001",
-    name: "Sunrise Hotel",
-    type: "Hotel",
-    date: "2024-07-30",
-  },
-  {
-    id: "REQ-002",
-    name: "City Tours",
-    type: "Tour Operator",
-    date: "2024-07-29",
-  },
-];
 
 const approved = [
   {
@@ -56,53 +40,11 @@ export default function PartnersPage() {
     <div className="flex flex-col">
       <PageHeader title="Partners" />
       <main className="flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
-        <Tabs defaultValue="requests">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="requests">Requests</TabsTrigger>
+        <Tabs defaultValue="approved">
+          <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="approved">Approved</TabsTrigger>
             <TabsTrigger value="denied">Denied</TabsTrigger>
           </TabsList>
-          <TabsContent value="requests">
-            <Card>
-              <CardHeader>
-                <CardTitle>Partner Requests</CardTitle>
-                <CardDescription>
-                  Review and process new partner applications.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Request ID</TableHead>
-                      <TableHead>Name</TableHead>
-                      <TableHead>Type</TableHead>
-                      <TableHead>Date</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {requests.map((req) => (
-                      <TableRow key={req.id}>
-                        <TableCell>{req.id}</TableCell>
-                        <TableCell>{req.name}</TableCell>
-                        <TableCell>{req.type}</TableCell>
-                        <TableCell>{req.date}</TableCell>
-                        <TableCell className="text-right">
-                          <Button variant="outline" size="sm" className="mr-2">
-                            Approve
-                          </Button>
-                          <Button variant="destructive" size="sm">
-                            Deny
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </CardContent>
-            </Card>
-          </TabsContent>
           <TabsContent value="approved">
             <Card>
               <CardHeader>
