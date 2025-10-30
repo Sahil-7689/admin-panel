@@ -63,11 +63,11 @@ const nonBlockingAdd = (ref: CollectionReference, data: any) => {
 export function HotelManagementTabs() {
     const [selectedRequest, setSelectedRequest] = useState<HotelData | null>(null);
     const firestore = useFirestore();
-    const { user, isUserLoading } = useUser();
+    const { user } = useUser();
     const [isFormOpen, setIsFormOpen] = useState(false);
 
     const hotelsCollection = useMemoFirebase(() => {
-        if (!firestore || !user) return null;
+        if (!firestore || !user) return null; // Do not create collection ref if no user
         return collection(firestore, 'hotels');
     }, [firestore, user]);
 
@@ -150,6 +150,9 @@ export function HotelManagementTabs() {
 
     return (
         <>
+            <div className="flex justify-end mb-4">
+                <Button onClick={() => setIsFormOpen(true)}>Add New Hotel</Button>
+            </div>
             <Tabs defaultValue="requests">
                 <TabsList className="grid w-full grid-cols-3">
                     <TabsTrigger value="requests">Requests</TabsTrigger>
@@ -164,7 +167,7 @@ export function HotelManagementTabs() {
                             <CardDescription>Review and process new hotel listing applications.</CardDescription>
                         </CardHeader>
                         <CardContent>
-                            {renderTable(pendingRequests, isUserLoading || pendingLoading, 'pending')}
+                            {renderTable(pendingRequests, pendingLoading, 'pending')}
                         </CardContent>
                     </Card>
                 </TabsContent>
@@ -176,7 +179,7 @@ export function HotelManagementTabs() {
                             <CardDescription>Manage all approved hotel properties.</CardDescription>
                         </CardHeader>
                         <CardContent>
-                            {renderTable(approvedHotels, isUserLoading || approvedLoading, 'approved')}
+                            {renderTable(approvedHotels, approvedLoading, 'approved')}
                         </CardContent>
                     </Card>
                 </TabsContent>
@@ -188,7 +191,7 @@ export function HotelManagementTabs() {
                             <CardDescription>History of denied hotel applications.</CardDescription>
                         </CardHeader>
                         <CardContent>
-                            {renderTable(deniedHotels, isUserLoading || deniedLoading, 'denied')}
+                            {renderTable(deniedHotels, deniedLoading, 'denied')}
                         </CardContent>
                     </Card>
                 </TabsContent>
