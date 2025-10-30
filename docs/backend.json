@@ -132,6 +132,53 @@
         "status", "requestDate"
       ]
     },
+    "PublicHotel": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PublicHotel",
+      "type": "object",
+      "description": "Represents a hotel listing that is publicly visible.",
+      "properties": {
+        "hotelName": { "type": "string" },
+        "starRating": { "type": "number" },
+        "description": { "type": "string" },
+        "country": { "type": "string" },
+        "state": { "type": "string" },
+        "city": { "type": "string" },
+        "addressLine": { "type": "string" },
+        "pinCode": { "type": "string" },
+        "propertyAmenities": { "type": "array", "items": { "type": "string" } },
+        "checkInTime": { "type": "string" },
+        "checkOutTime": { "type": "string" },
+        "contactName": { "type": "string" },
+        "contactPhone": { "type": "string" },
+        "contactEmail": { "type": "string", "format": "email" },
+        "cancellationPolicy": { "type": "string" },
+        "houseRules": { "type": "string" },
+        "roomTypes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "roomName": { "type": "string" },
+              "occupancy": { "type": "number" },
+              "bedType": { "type": "string" },
+              "basePricePerNight": { "type": "number" },
+              "availableRooms": { "type": "number" },
+              "amenities": { "type": "array", "items": { "type": "string" } },
+              "refundable": { "type": "string" }
+            },
+            "required": ["roomName", "occupancy", "bedType", "basePricePerNight", "availableRooms", "refundable"]
+          }
+        },
+        "status": { "type": "string", "enum": ["approved"] },
+        "requestDate": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "hotelName", "starRating", "country", "state", "city", "addressLine", "pinCode", 
+        "checkInTime", "checkOutTime", "contactName", "contactPhone", "contactEmail", "roomTypes",
+        "status", "requestDate"
+      ]
+    },
     "Vehicle": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Vehicle",
@@ -407,8 +454,7 @@
   },
   "auth": {
     "providers": [
-      "password",
-      "anonymous"
+      "password"
     ]
   },
   "firestore": {
@@ -453,6 +499,22 @@
             "$ref": "#/backend/entities/Hotel"
           },
           "description": "Stores hotel data.",
+          "params": [
+            {
+              "name": "hotelId",
+              "description": "Unique identifier for the hotel."
+            }
+          ]
+        }
+      },
+      {
+        "path": "publicHotels/{hotelId}",
+        "definition": {
+          "entityName": "PublicHotel",
+          "schema": {
+            "$ref": "#/backend/entities/PublicHotel"
+          },
+          "description": "Stores public hotel data visible to all users.",
           "params": [
             {
               "name": "hotelId",

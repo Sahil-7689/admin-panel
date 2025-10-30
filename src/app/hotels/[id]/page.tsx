@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AmenityIcon } from "@/components/hotels/amenity-icon";
-import { CheckCircle2, MapPin, Star, XCircle } from "lucide-react";
+import { CheckCircle2, Loader2, MapPin, Star, XCircle } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 
 export default function HotelDetailPage() {
@@ -19,18 +19,19 @@ export default function HotelDetailPage() {
 
     const hotelDocRef = useMemoFirebase(() => {
         if (!firestore || !id) return null;
-        return doc(firestore, 'hotels', id as string);
+        // Fetch from the public collection
+        return doc(firestore, 'publicHotels', id as string);
     }, [firestore, id]);
 
     const { data: hotel, isLoading } = useDoc<HotelData>(hotelDocRef);
     const hotelImage = PlaceHolderImages.find(p => p.id === 'banner-promo-1');
 
     if (isLoading) {
-        return <div>Loading...</div>
+        return <div className="flex items-center justify-center h-screen"><Loader2 className="w-8 h-8 animate-spin" /></div>
     }
 
     if (!hotel) {
-        return <div>Hotel not found</div>
+        return <div className="flex items-center justify-center h-screen">Hotel not found or is not available.</div>
     }
     
     return (
@@ -112,7 +113,7 @@ export default function HotelDetailPage() {
                                         <div className="flex justify-between items-center">
                                             <div>
                                                 <p className="font-bold text-xl">₹{room.basePricePerNight.toLocaleString()}</p>
-                                                <p className="text-xs text-muted-foreground">per night</p>
+                                                <p className="text-xs font-normal">per night</p>
                                             </div>
                                             <Button>Book Now</Button>
                                         </div>
@@ -138,5 +139,3 @@ export default function HotelDetailPage() {
         </div>
     )
 }
-
-    

@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState } from "react";
@@ -28,10 +27,10 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { CheckCircle2, Loader2, Star, XCircle } from "lucide-react";
 import { AmenityIcon } from "@/components/hotels/amenity-icon";
-import { useCollection, useFirestore, useMemoFirebase, updateDocumentNonBlocking } from "@/firebase";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
 import { collection, doc, query, where } from "firebase/firestore";
 import type { HotelData } from "@/lib/hotel-data";
-import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { addDocumentNonBlocking, setDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Badge } from "@/components/ui/badge";
 
 export default function HotelsPage() {
@@ -64,10 +63,17 @@ export default function HotelsPage() {
         setIsFormOpen(false);
     };
 
-    const handleStatusChange = (id: string, status: 'approved' | 'denied') => {
+    const handleStatusChange = (hotel: HotelData, status: 'approved' | 'denied') => {
         if (!firestore) return;
-        const hotelDocRef = doc(firestore, 'hotels', id);
+        const hotelDocRef = doc(firestore, 'hotels', hotel.id);
         updateDocumentNonBlocking(hotelDocRef, { status });
+
+        if (status === 'approved') {
+            const publicHotelDocRef = doc(firestore, 'publicHotels', hotel.id);
+            // Ensure the status is 'approved' for the public collection
+            const publicHotelData = { ...hotel, status: 'approved' };
+            setDocumentNonBlocking(publicHotelDocRef, publicHotelData, { merge: true });
+        }
         setSelectedRequest(null);
     };
 
@@ -273,8 +279,8 @@ export default function HotelsPage() {
                 )}
                 {selectedRequest && selectedRequest.status === 'pending' && <DialogFooter className="mt-4">
                     <Button variant="outline" onClick={() => setSelectedRequest(null)}>Close</Button>
-                    <Button variant="destructive" onClick={() => handleStatusChange(selectedRequest!.id, 'denied')}>Deny</Button>
-                    <Button onClick={() => handleStatusChange(selectedRequest!.id, 'approved')}>Approve</Button>
+                    <Button variant="destructive" onClick={() => handleStatusChange(selectedRequest!, 'denied')}>Deny</Button>
+                    <Button onClick={() => handleStatusChange(selectedRequest!, 'approved')}>Approve</Button>
                 </DialogFooter>}
             </DialogContent>
         </Dialog>
