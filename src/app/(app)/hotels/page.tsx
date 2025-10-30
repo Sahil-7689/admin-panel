@@ -27,7 +27,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { CheckCircle2, Loader2, Star, XCircle } from "lucide-react";
 import { AmenityIcon } from "@/components/hotels/amenity-icon";
-import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { useCollection, useFirestore, useMemoFirebase, useUser } from "@/firebase";
 import { collection, doc, query, where } from "firebase/firestore";
 import type { HotelData } from "@/lib/hotel-data";
 import { addDocumentNonBlocking, setDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase/non-blocking-updates";
@@ -37,11 +37,12 @@ export default function HotelsPage() {
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [selectedRequest, setSelectedRequest] = useState<HotelData | null>(null);
     const firestore = useFirestore();
+    const { user } = useUser();
 
     const hotelsCollection = useMemoFirebase(() => {
-        if (!firestore) return null;
+        if (!firestore || !user) return null; // Do not create collection ref if not logged in
         return collection(firestore, 'hotels');
-    }, [firestore]);
+    }, [firestore, user]);
     
     const pendingQuery = useMemoFirebase(() => hotelsCollection && query(hotelsCollection, where('status', '==', 'pending')), [hotelsCollection]);
     const approvedQuery = useMemoFirebase(() => hotelsCollection && query(hotelsCollection, where('status', '==', 'approved')), [hotelsCollection]);
@@ -64,15 +65,15 @@ export default function HotelsPage() {
     };
 
     const handleStatusChange = (hotel: HotelData, status: 'approved' | 'denied') => {
-        if (!firestore) return;
+        if (!firestore || !user) return;
         const hotelDocRef = doc(firestore, 'hotels', hotel.id);
         updateDocumentNonBlocking(hotelDocRef, { status });
 
         if (status === 'approved') {
             const publicHotelDocRef = doc(firestore, 'publicHotels', hotel.id);
             // Ensure the status is 'approved' for the public collection
-            const publicHotelData = { ...hotel, status: 'approved' };
-            delete publicHotelData.id; // Don't store the ID in the document body
+            const publicHotelData = { ...hotel, status: 'approved' as const };
+            delete (publicHotelData as Partial<HotelData>).id; // Don't store the ID in the document body
             setDocumentNonBlocking(publicHotelDocRef, publicHotelData, { merge: true });
         }
         setSelectedRequest(null);
