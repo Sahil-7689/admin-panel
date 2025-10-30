@@ -40,7 +40,8 @@ export default function HotelsPage() {
     const { user } = useUser();
 
     const hotelsCollection = useMemoFirebase(() => {
-        if (!firestore || !user) return null; // Do not create collection ref if not logged in
+        // IMPORTANT: Only create the collection reference if the user is logged in.
+        if (!firestore || !user) return null; 
         return collection(firestore, 'hotels');
     }, [firestore, user]);
     
@@ -71,14 +72,13 @@ export default function HotelsPage() {
 
         if (status === 'approved') {
             const publicHotelDocRef = doc(firestore, 'publicHotels', hotel.id);
-            // Ensure the status is 'approved' for the public collection
             const publicHotelData = { ...hotel, status: 'approved' as const };
-            delete (publicHotelData as Partial<HotelData>).id; // Don't store the ID in the document body
+            delete (publicHotelData as Partial<HotelData>).id;
             setDocumentNonBlocking(publicHotelDocRef, publicHotelData, { merge: true });
         }
         setSelectedRequest(null);
     };
-
+    
     const renderTable = (hotels: HotelData[] | null, isLoading: boolean, type: 'pending' | 'approved' | 'denied') => {
         const tableHeads = {
             pending: ['Hotel Name', 'City', 'Request Date', 'Actions'],
