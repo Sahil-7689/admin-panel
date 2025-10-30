@@ -37,10 +37,10 @@ export default function HotelsPage() {
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [selectedRequest, setSelectedRequest] = useState<HotelData | null>(null);
     const firestore = useFirestore();
-    const { user } = useUser();
+    const { user, isUserLoading } = useUser();
 
+    // IMPORTANT: Only create the collection reference if the user is logged in.
     const hotelsCollection = useMemoFirebase(() => {
-        // IMPORTANT: Only create the collection reference if the user is logged in.
         if (!firestore || !user) return null; 
         return collection(firestore, 'hotels');
     }, [firestore, user]);
@@ -144,7 +144,7 @@ export default function HotelsPage() {
                         <CardDescription>Review and process new hotel listing applications.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        {renderTable(pendingRequests, pendingLoading, 'pending')}
+                        {renderTable(pendingRequests, isUserLoading || pendingLoading, 'pending')}
                     </CardContent>
                 </Card>
             </TabsContent>
@@ -156,7 +156,7 @@ export default function HotelsPage() {
                         <CardDescription>Manage all approved hotel properties.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        {renderTable(approvedHotels, approvedLoading, 'approved')}
+                        {renderTable(approvedHotels, isUserLoading || approvedLoading, 'approved')}
                     </CardContent>
                 </Card>
             </TabsContent>
@@ -168,7 +168,7 @@ export default function HotelsPage() {
                         <CardDescription>History of denied hotel applications.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        {renderTable(deniedHotels, deniedLoading, 'denied')}
+                        {renderTable(deniedHotels, isUserLoading || deniedLoading, 'denied')}
                     </CardContent>
                 </Card>
             </TabsContent>
@@ -290,3 +290,5 @@ export default function HotelsPage() {
     </div>
   );
 }
+
+    

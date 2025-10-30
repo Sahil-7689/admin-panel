@@ -25,3 +25,5 @@ export function FirebaseClientProvider({ children }: FirebaseClientProviderProps
 interface FirebaseClientProviderProps {
   children: ReactNode;
 }
+
+    
