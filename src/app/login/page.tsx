@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { useAuth, useUser } from "@/firebase";
 import { useRouter } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { FormEvent, useState, useEffect } from "react";
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
@@ -23,17 +23,22 @@ export default function LoginPage() {
   const [isCreatingUser, setIsCreatingUser] = useState(false);
 
   const auth = useAuth();
-  const { isUserLoading } = useUser();
+  const { user, isUserLoading } = useUser();
   const router = useRouter();
   const { toast } = useToast();
+  
+  useEffect(() => {
+    if (!isUserLoading && user) {
+        router.push('/dashboard');
+    }
+  }, [user, isUserLoading, router]);
 
   const handleLogin = async (e: FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      // On successful login, AuthGuard will handle the redirect.
-      router.push('/dashboard');
+      // On successful login, the useEffect will handle the redirect.
     } catch (error: any) {
       toast({
         variant: "destructive",
@@ -44,19 +49,21 @@ export default function LoginPage() {
     }
   };
 
-  const handleCreateUser = async () => {
+  const handleCreateUserAndLogin = async () => {
     setIsCreatingUser(true);
     try {
       await createUserWithEmailAndPassword(auth, email, password);
       toast({
-        title: "Admin User Created",
-        description: "You can now log in with the default credentials.",
+        title: "Admin User Created & Logged In",
+        description: "You have been successfully logged in.",
       });
+      // The onAuthStateChanged listener will now pick up the new user
+      // and the useEffect will redirect to the dashboard.
     } catch (error: any) {
         if (error.code === 'auth/email-already-in-use') {
-             toast({
+            toast({
                 title: "User Already Exists",
-                description: "The admin user already exists. You can proceed to log in.",
+                description: "This user account already exists. Please try logging in.",
             });
         } else {
             toast({
@@ -80,9 +87,7 @@ export default function LoginPage() {
     </svg>
   );
 
-  // While firebase is checking for a user, we can show a loader.
-  // AuthGuard will handle the redirect if the user is already logged in.
-  if (isUserLoading) {
+  if (isUserLoading || user) {
      return (
       <div className="flex h-screen w-full items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin" />
@@ -152,12 +157,12 @@ export default function LoginPage() {
                     <Button 
                         variant="link" 
                         type="button" 
-                        onClick={handleCreateUser} 
+                        onClick={handleCreateUserAndLogin} 
                         disabled={isCreatingUser || isLoading}
-                        className="p-0 h-auto"
+                        className="p-0 h-auto underline"
                     >
                         {isCreatingUser && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        Create Admin User
+                        Create Admin & Login
                     </Button>
                   </div>
                 </div>
