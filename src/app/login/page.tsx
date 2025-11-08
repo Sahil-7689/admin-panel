@@ -17,8 +17,8 @@ import { Loader2 } from "lucide-react";
 
 export default function LoginPage() {
   const loginBg = PlaceHolderImages.find(p => p.id === 'login-background');
-  const [email, setEmail] = useState("admin@example.com");
-  const [password, setPassword] = useState("password123");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isCreatingUser, setIsCreatingUser] = useState(false);
 
@@ -52,7 +52,7 @@ export default function LoginPage() {
   const handleCreateUserAndLogin = async () => {
     setIsCreatingUser(true);
     try {
-      await createUserWithEmailAndPassword(auth, email, password);
+      await createUserWithEmailAndPassword(auth, "admin@example.com", "password123");
       toast({
         title: "Admin User Created & Logged In",
         description: "You have been successfully logged in.",
@@ -65,7 +65,14 @@ export default function LoginPage() {
                 title: "User Already Exists",
                 description: "This user account already exists. Please try logging in.",
             });
-        } else {
+        } else if (error.code === 'auth/network-request-failed') {
+            toast({
+                variant: "destructive",
+                title: "Network Error",
+                description: "Could not connect to Firebase. Please check your internet connection.",
+            });
+        }
+        else {
             toast({
                 variant: "destructive",
                 title: "Creation Failed",
@@ -162,7 +169,7 @@ export default function LoginPage() {
                         className="p-0 h-auto underline"
                     >
                         {isCreatingUser && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        Create Admin & Login
+                        Create Admin User
                     </Button>
                   </div>
                 </div>
