@@ -1,4 +1,4 @@
-import type { User, AuditLog, DashboardStats, ChartData, Notification } from "@/types";
+import type { User, AuditLog, DashboardStats, ChartData, Notification, Booking } from "@/types";
 
 export const mockUsers: User[] = [
   {
@@ -145,6 +145,14 @@ export const mockNotifications: Notification[] = [
         description: "Weekly payouts to all partners have been sent.",
         type: "info"
     }
-]
+];
 
-    
+export const mockBookings: Booking[] = [
+    { id: 'BK-HTL-001', userName: 'John Smith', userAvatar: 'user-avatar-2', date: '2024-07-28', service: 'Hotel', status: 'Confirmed', commission: 1500.50 },
+    { id: 'BK-FLT-001', userName: 'Emily Jones', userAvatar: 'user-avatar-3', date: '2024-07-27', service: 'Flight', status: 'Confirmed', commission: 850.00 },
+    { id: 'BK-CAB-001', userName: 'Michael Brown', userAvatar: 'user-avatar-4', date: '2024-07-29', service: 'Cab', status: 'Pending', commission: 120.00 },
+    { id: 'BK-HTL-002', userName: 'Sarah Wilson', userAvatar: 'user-avatar-5', date: '2024-07-25', service: 'Hotel', status: 'Cancelled', commission: 0 },
+    { id: 'BK-PKG-001', userName: 'Jane Doe', userAvatar: 'user-avatar-1', date: '2024-07-20', service: 'Package', status: 'Confirmed', commission: 5200.00 },
+    { id: 'BK-FLT-002', userName: 'Michael Brown', userAvatar: 'user-avatar-4', date: '2024-08-01', service: 'Flight', status: 'Pending', commission: 950.00 },
+    { id: 'BK-TRN-001', userName: 'John Smith', userAvatar: 'user-avatar-2', date: '2024-07-30', service: 'Train', status: 'Confirmed', commission: 250.75 },
+];

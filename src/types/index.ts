@@ -77,4 +77,14 @@ export type Notification = {
     type: 'info' | 'alert';
 }
 
-    
+export type BookingStatus = "Confirmed" | "Pending" | "Cancelled";
+
+export type Booking = {
+    id: string;
+    userName: string;
+    userAvatar: string;
+    date: string;
+    service: 'Hotel' | 'Flight' | 'Cab' | 'Train' | 'Package';
+    status: BookingStatus;
+    commission: number;
+}
