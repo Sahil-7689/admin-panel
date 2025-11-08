@@ -26,18 +26,13 @@ export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  useEffect(() => {
-    if (!isUserLoading && user) {
-      router.push('/dashboard');
-    }
-  }, [user, isUserLoading, router]);
-
   const handleLogin = async (e: FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      // The useEffect will handle the redirect
+      // On successful login, AuthGuard will handle the redirect.
+      router.push('/dashboard');
     } catch (error: any) {
       toast({
         variant: "destructive",
@@ -57,7 +52,9 @@ export default function LoginPage() {
     </svg>
   );
 
-  if (isUserLoading || user) {
+  // While firebase is checking for a user, we can show a loader.
+  // AuthGuard will handle the redirect if the user is already logged in.
+  if (isUserLoading) {
      return (
       <div className="flex h-screen w-full items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin" />
