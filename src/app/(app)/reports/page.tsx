@@ -1,3 +1,6 @@
+
+'use client';
+
 import { PageHeader } from "@/components/page-header";
 import { AiReportSummary } from "@/components/reports/ai-summary";
 import { Button } from "@/components/ui/button";
