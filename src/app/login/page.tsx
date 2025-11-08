@@ -10,8 +10,8 @@ import { Label } from "@/components/ui/label";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { useAuth, useUser } from "@/firebase";
 import { useRouter } from "next/navigation";
-import { FormEvent, useEffect, useState } from "react";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { FormEvent, useState } from "react";
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
 
@@ -20,9 +20,10 @@ export default function LoginPage() {
   const [email, setEmail] = useState("admin@example.com");
   const [password, setPassword] = useState("password123");
   const [isLoading, setIsLoading] = useState(false);
+  const [isCreatingUser, setIsCreatingUser] = useState(false);
 
   const auth = useAuth();
-  const { user, isUserLoading } = useUser();
+  const { isUserLoading } = useUser();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -37,11 +38,38 @@ export default function LoginPage() {
       toast({
         variant: "destructive",
         title: "Login Failed",
-        description: error.message || "An unexpected error occurred.",
+        description: error.message || "An unexpected error occurred. Have you created the admin user?",
       });
       setIsLoading(false);
     }
   };
+
+  const handleCreateUser = async () => {
+    setIsCreatingUser(true);
+    try {
+      await createUserWithEmailAndPassword(auth, email, password);
+      toast({
+        title: "Admin User Created",
+        description: "You can now log in with the default credentials.",
+      });
+    } catch (error: any) {
+        if (error.code === 'auth/email-already-in-use') {
+             toast({
+                title: "User Already Exists",
+                description: "The admin user already exists. You can proceed to log in.",
+            });
+        } else {
+            toast({
+                variant: "destructive",
+                title: "Creation Failed",
+                description: error.message || "Could not create admin user.",
+            });
+        }
+    } finally {
+      setIsCreatingUser(false);
+    }
+  };
+
 
   const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg role="img" viewBox="0 0 24 24" {...props}>
@@ -111,14 +139,27 @@ export default function LoginPage() {
                       onChange={(e) => setPassword(e.target.value)}
                     />
                   </div>
-                  <Button type="submit" className="w-full" disabled={isLoading}>
+                  <Button type="submit" className="w-full" disabled={isLoading || isCreatingUser}>
                     {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     Login
                   </Button>
-                  <Button variant="outline" className="w-full" disabled={isLoading}>
+                  <Button variant="outline" className="w-full" disabled={isLoading || isCreatingUser}>
                     <GoogleIcon className="mr-2 h-4 w-4" />
                     Login with Google
                   </Button>
+                  <div className="mt-4 text-center text-sm">
+                    First time?{" "}
+                    <Button 
+                        variant="link" 
+                        type="button" 
+                        onClick={handleCreateUser} 
+                        disabled={isCreatingUser || isLoading}
+                        className="p-0 h-auto"
+                    >
+                        {isCreatingUser && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        Create Admin User
+                    </Button>
+                  </div>
                 </div>
               </CardContent>
             </form>
