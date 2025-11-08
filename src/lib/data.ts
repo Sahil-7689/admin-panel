@@ -1,4 +1,4 @@
-import type { User, AuditLog, DashboardStats, ChartData } from "@/types";
+import type { User, AuditLog, DashboardStats, ChartData, Notification } from "@/types";
 
 export const mockUsers: User[] = [
   {
@@ -102,19 +102,21 @@ export const mockAuditLogs: AuditLog[] = [
 
 export const mockDashboardStats: DashboardStats = {
   users: { total: 12530, growth: 12.5 },
-  partners: { total: 1250, growth: 5.2 },
   bookings: { total: 8430, growth: -2.1 },
   revenue: { total: 150345, growth: 15.8 },
+  appDownloads: { total: 50240, growth: 8.1 },
+  activeAffiliates: { total: 15, growth: 0 },
+  activeSessions: { total: 986, growth: 20.3 },
 };
 
 export const mockRevenueData: ChartData[] = [
-  { month: "Jan", value: 12000 },
-  { month: "Feb", value: 15000 },
-  { month: "Mar", value: 18000 },
-  { month: "Apr", value: 16000 },
-  { month: "May", value: 21000 },
-  { month: "Jun", value: 25000 },
-  { month: "Jul", value: 23000 },
+  { month: "Jan", value: 120000 },
+  { month: "Feb", value: 150000 },
+  { month: "Mar", value: 180000 },
+  { month: "Apr", value: 160000 },
+  { month: "May", value: 210000 },
+  { month: "Jun", value: 250000 },
+  { month: "Jul", value: 230000 },
 ];
 
 export const mockUserGrowthData: ChartData[] = [
@@ -126,3 +128,23 @@ export const mockUserGrowthData: ChartData[] = [
     { month: "Jun", value: 1600 },
     { month: "Jul", value: 1850 },
   ];
+
+export const mockNotifications: Notification[] = [
+    {
+        title: "New Partner Request",
+        description: "Marriott Hotels has submitted a KYC application.",
+        type: "info"
+    },
+    {
+        title: "High CPU Usage",
+        description: "Server instance #3 is experiencing high load.",
+        type: "alert"
+    },
+    {
+        title: "Payout Processed",
+        description: "Weekly payouts to all partners have been sent.",
+        type: "info"
+    }
+]
+
+    

@@ -29,15 +29,23 @@ export type DashboardStats = {
     total: number;
     growth: number;
   };
-  partners: {
-    total: number;
-    growth: number;
-  };
   bookings: {
     total: number;
     growth: number;
   };
   revenue: {
+    total: number;
+    growth: number;
+  };
+  appDownloads: {
+    total: number;
+    growth: number;
+  };
+  activeAffiliates: {
+    total: number;
+    growth: number;
+  };
+  activeSessions: {
     total: number;
     growth: number;
   };
@@ -62,3 +70,11 @@ export type HotelData = {
   createdAt: string;
   imageHint: string;
 };
+
+export type Notification = {
+    title: string;
+    description: string;
+    type: 'info' | 'alert';
+}
+
+    
