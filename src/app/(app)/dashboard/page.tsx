@@ -95,20 +95,20 @@ import {
                 <CardHeader>
                     <CardTitle>Quick Access</CardTitle>
                 </CardHeader>
-                <CardContent className="grid grid-cols-2 md:grid-cols-3 gap-2">
-                    <Button variant="outline" asChild>
+                <CardContent className="flex flex-col gap-2">
+                    <Button variant="outline" asChild className="justify-start">
                       <Link href="/partners">
-                        <PlusCircle className="mr-2 h-4 w-4" /> Add Partner
+                        <PlusCircle className="mr-2 h-4 w-4" /> Add New Partner
                       </Link>
                     </Button>
-                    <Button variant="outline" asChild>
+                    <Button variant="outline" asChild className="justify-start">
                       <Link href="/bookings">
-                        <BookCheck className="mr-2 h-4 w-4" /> Approve Booking
+                        <BookCheck className="mr-2 h-4 w-4" /> Approve Bookings
                       </Link>
                     </Button>
-                    <Button variant="outline" asChild>
+                    <Button variant="outline" asChild className="justify-start">
                       <Link href="/content">
-                        <Edit className="mr-2 h-4 w-4" /> Manage Blogs
+                        <Edit className="mr-2 h-4 w-4" /> Manage Content
                       </Link>
                     </Button>
                 </CardContent>
