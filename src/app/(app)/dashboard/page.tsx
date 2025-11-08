@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import {
@@ -18,15 +19,13 @@ import {
     BookCheck,
     Download,
     Network,
-    DollarSign,
     ArrowUp,
     ArrowDown,
-    Building,
     Edit,
     Bell,
     PlusCircle,
   } from "lucide-react";
-  import { BarChart, LineChart, Bar, CartesianGrid, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
+  import { BarChart, Bar, CartesianGrid, XAxis, YAxis, ResponsiveContainer } from "recharts";
   import { PageHeader } from "@/components/page-header";
   import {
     mockDashboardStats,
@@ -36,9 +35,8 @@ import {
   } from "@/lib/data";
   import { ChartConfig } from "@/components/ui/chart";
   import { Button } from "@/components/ui/button";
-  import { Separator } from "@/components/ui/separator";
-  import { Badge } from "@/components/ui/badge";
   import Link from "next/link";
+  import { Badge } from "@/components/ui/badge";
   
   const kpiData = [
     {
@@ -72,14 +70,14 @@ import {
   ];
   
   const revenueChartConfig = {
-    revenue: {
+    value: {
       label: "Revenue",
       color: "hsl(var(--primary))",
     },
   } satisfies ChartConfig;
   
   const userChartConfig = {
-    users: {
+    value: {
       label: "New Users",
       color: "hsl(var(--accent))",
     },
@@ -120,7 +118,7 @@ import {
                     <div className="grid gap-2">
                     <CardTitle>Revenue Summary</CardTitle>
                     <CardDescription>
-                        Total revenue generated this month.
+                        Revenue generated over the last 7 months.
                     </CardDescription>
                     </div>
                     <Button asChild size="sm" className="ml-auto gap-1">
@@ -129,29 +127,18 @@ import {
                         </Link>
                     </Button>
                 </CardHeader>
-                <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="flex flex-col">
-                        <p className="text-muted-foreground text-sm">Today</p>
-                        <p className="text-2xl font-bold">$4,305</p>
-                    </div>
-                     <div className="flex flex-col">
-                        <p className="text-muted-foreground text-sm">Weekly</p>
-                        <p className="text-2xl font-bold">$25,942</p>
-                    </div>
-                     <div className="flex flex-col">
-                        <p className="text-muted-foreground text-sm">Monthly</p>
-                        <p className="text-2xl font-bold">${(mockDashboardStats.revenue.total / 1000).toFixed(1)}k</p>
-                    </div>
-                     <div className="flex flex-col justify-end items-start">
-                        <p className="text-xs text-muted-foreground flex items-center gap-1">
-                            {mockDashboardStats.revenue.growth >= 0 ? (
-                            <ArrowUp className="h-3 w-3 text-green-500" />
-                            ) : (
-                            <ArrowDown className="h-3 w-3 text-red-500" />
-                            )}
-                            {mockDashboardStats.revenue.growth}% from last month
-                        </p>
-                    </div>
+                <CardContent>
+                    <ChartContainer config={revenueChartConfig} className="h-[150px] w-full">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <BarChart data={mockRevenueData} margin={{ top: 20, right: 20, left: -10, bottom: 0 }}>
+                                <CartesianGrid vertical={false} />
+                                <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
+                                <YAxis tickLine={false} axisLine={false} tickMargin={8} tickFormatter={(value) => `$${value / 1000}k`} />
+                                <ChartTooltip content={<ChartTooltipContent />} />
+                                <Bar dataKey="value" fill="var(--color-value)" radius={4} />
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </ChartContainer>
                 </CardContent>
             </Card>
           </section>
@@ -190,19 +177,16 @@ import {
               <CardContent>
                 <ChartContainer config={userChartConfig} className="h-[250px] w-full">
                   <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={mockUserGrowthData}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="month" />
-                      <YAxis />
-                      <Tooltip content={<ChartTooltipContent />} />
-                      <Line
-                        type="monotone"
-                        dataKey="value"
-                        stroke="var(--color-users)"
-                        strokeWidth={2}
-                        dot={true}
+                    <BarChart data={mockUserGrowthData}>
+                      <CartesianGrid vertical={false} />
+                      <XAxis dataKey="month" tickLine={false} tickMargin={10} axisLine={false} />
+                      <YAxis tickLine={false} axisLine={false} />
+                      <ChartTooltip
+                          cursor={false}
+                          content={<ChartTooltipContent indicator="dot" />}
                       />
-                    </LineChart>
+                      <Bar dataKey="value" fill="var(--color-value)" radius={4} />
+                    </BarChart>
                   </ResponsiveContainer>
                 </ChartContainer>
               </CardContent>
@@ -232,5 +216,3 @@ import {
       </div>
     );
   }
-
-    
