@@ -429,6 +429,53 @@
         "createdAt",
         "imageHint"
       ]
+    },
+    "Booking": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Booking",
+      "type": "object",
+      "description": "Represents a booking within the system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the booking entity."
+        },
+        "userName": {
+          "type": "string",
+          "description": "Name of the user who made the booking."
+        },
+        "userAvatar": {
+          "type": "string",
+          "description": "URL of the user's avatar image."
+        },
+        "date": {
+          "type": "string",
+          "description": "Date of the booking.",
+          "format": "date-time"
+        },
+        "service": {
+          "type": "string",
+          "description": "Type of service booked (e.g., 'Hotel', 'Flight').",
+          "enum": ["Hotel", "Flight", "Cab", "Train", "Package"]
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the booking.",
+          "enum": ["Confirmed", "Pending", "Cancelled"]
+        },
+        "commission": {
+          "type": "number",
+          "description": "Commission earned from the booking."
+        }
+      },
+      "required": [
+        "id",
+        "userName",
+        "date",
+        "service",
+        "status",
+        "commission"
+      ]
     }
   },
   "auth": {

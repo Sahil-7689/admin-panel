@@ -49,18 +49,18 @@ import { useRouter } from "next/navigation";
 const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { href: "/users", icon: Users, label: "Users" },
+  { href: "/bookings", icon: Ticket, label: "Bookings" },
   { href: "/partners", icon: Building, label: "Partners" },
   { href: "/hotels", icon: Hotel, label: "Hotels" },
   { href: "/vehicles", icon: Car, label: "Vehicles" },
   { href: "/packages", icon: Package, label: "Packages" },
-  { href: "/bookings", icon: Ticket, label: "Bookings" },
   { href: "/enquiries", icon: Contact, label: "Enquiries" },
   { href: "/payouts", icon: CreditCard, label: "Payouts" },
-  { href: "/app-configs", icon: Settings, label: "App Configs" },
   { href: "/reports", icon: FileText, label: "Reports" },
-  { href: "/audit-logs", icon: History, label: "Audit Logs" },
-  { href: "/roles", icon: BookUser, label: "Roles" },
   { href: "/content", icon: PanelTop, label: "Content" },
+  { href: "/roles", icon: BookUser, label: "Roles" },
+  { href: "/audit-logs", icon: History, label: "Audit Logs" },
+  { href: "/app-configs", icon: Settings, label: "App Configs" },
 ];
 
 
