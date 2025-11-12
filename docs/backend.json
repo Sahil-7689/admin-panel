@@ -476,6 +476,51 @@
         "status",
         "commission"
       ]
+    },
+    "Affiliate": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Affiliate",
+      "type": "object",
+      "description": "Represents an affiliate partner.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the affiliate."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the affiliate partner (e.g., 'CashKaro')."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the affiliate.",
+          "enum": ["active", "paused", "inactive"]
+        },
+        "trackingLink": {
+          "type": "string",
+          "description": "The base tracking link for the affiliate.",
+          "format": "uri"
+        },
+        "commissionRate": {
+          "type": "number",
+          "description": "The commission percentage for this affiliate."
+        },
+        "conversions": {
+          "type": "number",
+          "description": "Total number of conversions from this affiliate."
+        },
+        "earnings": {
+          "type": "number",
+          "description": "Total earnings generated from this affiliate."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "status",
+        "trackingLink",
+        "commissionRate"
+      ]
     }
   },
   "auth": {
@@ -649,6 +694,22 @@
             {
               "name": "hotelId",
               "description": "Unique identifier for the hotel."
+            }
+          ]
+        }
+      },
+      {
+        "path": "affiliates/{affiliateId}",
+        "definition": {
+          "entityName": "Affiliate",
+          "schema": {
+            "$ref": "#/backend/entities/Affiliate"
+          },
+          "description": "Stores data for affiliate partners.",
+          "params": [
+            {
+              "name": "affiliateId",
+              "description": "Unique identifier for the affiliate."
             }
           ]
         }

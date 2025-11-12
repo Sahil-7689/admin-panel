@@ -1,3 +1,4 @@
+
 export type User = {
   id: string;
   name: string;
@@ -88,3 +89,13 @@ export type Booking = {
     status: BookingStatus;
     commission: number;
 }
+
+export type Affiliate = {
+    id: string;
+    name: string;
+    status: 'active' | 'paused' | 'inactive';
+    trackingLink: string;
+    commissionRate: number;
+    conversions: number;
+    earnings: number;
+};
