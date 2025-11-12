@@ -1,3 +1,4 @@
+
 /**
  * @fileoverview Firestore Security Rules for the Firebase Admin Dashboard application.
  *
@@ -10,7 +11,6 @@
  * - Listings: /listings/{listingId} (Hotel, vehicle, and package listings, with denormalized isApproved status)
  * - Events: /events/{eventId} (Event data)
  * - User Cashbacks: /users/{userId}/cashbacks/{cashbackId} (Cashback transactions for specific users)
- * - Partner Payouts: /partners/{partnerId}/payouts/{payoutId} (Payouts to partners)
  * - Audit Logs: /auditLogs/{auditLogId} (Admin action logs)
  * - App Configs: /appConfigs/{appConfigId} (Application-wide configuration settings)
  * - Admin Roles: /roles_admin/{userId} (Presence indicates admin status)
@@ -20,7 +20,6 @@
  * - Listings are publicly readable but can only be created, updated, or deleted by authorized users. The isApproved field determines public visibility.
  * - Only admins can create, update, or delete audit logs and app configurations.
  * - Listing of user-specific cashbacks is restricted to the owning user.
- * - Listing of partner-specific payouts is restricted to the owning partner.
  * - The roles_admin collection uses document existence to denote admin status.
  *
  * Denormalization for Authorization:
@@ -160,36 +159,6 @@ service cloud.firestore {
       allow create: if isSignedIn() && isOwner(userId);
       allow update: if isSignedIn() && isOwner(userId);
       allow delete: if isSignedIn() && isOwner(userId);
-    }
-
-    /**
-     * @description Allows a partner to manage their own payout data.
-     * @path /partners/{partnerId}/payouts/{payoutId}
-     * @allow (create) Partner can create payout data under their profile. // TODO: Add more restrictive rules
-     * @allow (get) Partner can read payout data under their profile. // TODO: Add more restrictive rules
-     * @allow (list) Partner can list payout data under their profile.  // TODO: Add more restrictive rules
-     * @deny (create) User with UID 'user_abc' cannot create payout data under 'partner_xyz'.
-     * @deny (get) User with UID 'user_xyz' cannot read payout data under 'partner_abc'.
-     * @deny (update) User with UID 'user_xyz' cannot update payout data under 'partner_abc'.
-     * @principle Enforces document ownership for partner-specific payout data.
-     */
-    match /partners/{partnerId}/payouts/{payoutId} {
-        function isOwner(partnerId) {
-            return request.auth.uid == partnerId;
-        }
-        function isSignedIn() {
-            return request.auth != null;
-        }
-
-        function isAdmin() {
-            return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
-        }
-
-        allow get: if isSignedIn() && isOwner(partnerId); // TODO: Add more restrictive rules
-        allow list: if isSignedIn() && isOwner(partnerId); // TODO: Add more restrictive rules
-        allow create: if isSignedIn() && isOwner(partnerId); // TODO: Add more restrictive rules
-        allow update: if isSignedIn() && isOwner(partnerId); // TODO: Add more restrictive rules
-        allow delete: if false;
     }
 
     /**

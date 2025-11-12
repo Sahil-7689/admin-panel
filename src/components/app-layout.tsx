@@ -58,7 +58,6 @@ const navItems = [
   { href: "/packages", icon: Package, label: "Packages" },
   { href: "/enquiries", icon: Contact, label: "Enquiries" },
   { href: "/cashbacks", icon: Wallet, label: "Cashbacks" },
-  { href: "/payouts", icon: CreditCard, label: "Payouts" },
   { href: "/reports", icon: FileText, label: "Reports" },
   { href: "/content", icon: PanelTop, label: "Content" },
   { href: "/roles", icon: BookUser, label: "Roles" },

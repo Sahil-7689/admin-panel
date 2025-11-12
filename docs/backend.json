@@ -256,42 +256,6 @@
         "status"
       ]
     },
-    "Payout": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Payout",
-      "type": "object",
-      "description": "Represents a payout to a partner.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the payout entity."
-        },
-        "partnerId": {
-          "type": "string",
-          "description": "Reference to Partner. (Relationship: Partner 1:N Payout)"
-        },
-        "amount": {
-          "type": "number",
-          "description": "Amount of the payout."
-        },
-        "payoutDate": {
-          "type": "string",
-          "description": "Date when the payout was processed.",
-          "format": "date-time"
-        },
-        "status": {
-          "type": "string",
-          "description": "Status of the payout (e.g., 'pending', 'completed', 'failed')."
-        }
-      },
-      "required": [
-        "id",
-        "partnerId",
-        "amount",
-        "payoutDate",
-        "status"
-      ]
-    },
     "AuditLog": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "AuditLog",
@@ -594,26 +558,6 @@
             {
               "name": "cashbackId",
               "description": "Unique identifier for the cashback entry."
-            }
-          ]
-        }
-      },
-      {
-        "path": "partners/{partnerId}/payouts/{payoutId}",
-        "definition": {
-          "entityName": "Payout",
-          "schema": {
-            "$ref": "#/backend/entities/Payout"
-          },
-          "description": "Stores payout data for a specific partner.",
-          "params": [
-            {
-              "name": "partnerId",
-              "description": "Unique identifier for the partner."
-            },
-            {
-              "name": "payoutId",
-              "description": "Unique identifier for the payout entry."
             }
           ]
         }
