@@ -37,6 +37,7 @@ import {
   History,
   BookUser,
   PanelTop,
+  Wallet,
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
@@ -56,6 +57,7 @@ const navItems = [
   { href: "/vehicles", icon: Car, label: "Vehicles" },
   { href: "/packages", icon: Package, label: "Packages" },
   { href: "/enquiries", icon: Contact, label: "Enquiries" },
+  { href: "/cashbacks", icon: Wallet, label: "Cashbacks" },
   { href: "/payouts", icon: CreditCard, label: "Payouts" },
   { href: "/reports", icon: FileText, label: "Reports" },
   { href: "/content", icon: PanelTop, label: "Content" },
