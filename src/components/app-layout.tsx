@@ -50,6 +50,7 @@ const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { href: "/users", icon: Users, label: "Users" },
   { href: "/partners", icon: Building, label: "Partners" },
+  { href: "/hotels", icon: Hotel, label: "Hotels" },
   { href: "/vehicles", icon: Car, label: "Vehicles" },
   { href: "/packages", icon: Package, label: "Packages" },
   { href: "/bookings", icon: Ticket, label: "Bookings" },
